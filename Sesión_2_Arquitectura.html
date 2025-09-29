@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 2 - Arquitectura de Sistemas Computacionales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            overflow: hidden;
+        }
+
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            display: none;
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            text-align: center;
+            border-bottom: 3px solid #2a5298;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #2a5298;
+            border-left: 5px solid #1e3c72;
+            padding-left: 15px;
+        }
+
+        .slide h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #1e3c72;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .slide ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8e6cf 0%, #dcedc1 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2a5298;
+        }
+
+        .warning-box {
+            background: linear-gradient(120deg, #ffd89b 0%, #ff9a56 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+        }
+
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .objective-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #2a5298;
+        }
+
+        .case-study {
+            background: linear-gradient(135deg, #e0c3fc 0%, #9bb5ff 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #1e3c72;
+        }
+
+        .activity-box {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .university-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 10px;
+            margin: -40px -40px 30px -40px;
+        }
+
+        .formula-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 15px 0;
+            border: 2px solid #1e3c72;
+        }
+
+        .tier-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tier-card {
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+            text-align: center;
+        }
+
+        .tier-1 { border-color: #28a745; background: #d4edda; }
+        .tier-2 { border-color: #ffc107; background: #fff3cd; }
+        .tier-3 { border-color: #fd7e14; background: #fce8d0; }
+        .tier-4 { border-color: #dc3545; background: #f8d7da; }
+
+        .calculation-step {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #1976d2;
+        }
+
+        .reference {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slideshow-container">
+        <!-- Slide 1: Título -->
+        <div class="slide active">
+            <div class="university-header">
+                <h3>FACULTAD DE INGENIERÍAS - INGENIERÍA DE SISTEMAS</h3>
+                <h4>Sexto Semestre</h4>
+            </div>
+            <h1>ARQUITECTURA DE SISTEMAS COMPUTACIONALES</h1>
+            <div style="text-align: center; margin: 40px 0;">
+                <h2 style="border: none; color: #1e3c72;">Sesión 2</h2>
+                <h3 style="color: #2a5298;">Diseño de Datacenter On-Premises</h3>
+                <h3 style="color: #666;">Principios, Cálculos y Dimensionamiento</h3>
+            </div>
+            <div class="highlight">
+                <h3>Objetivos de la Sesión</h3>
+                <ul>
+                    <li><strong>Diseñar:</strong> Arquitectura física de centros de datos empresariales</li>
+                    <li><strong>Calcular:</strong> Capacidades de potencia, refrigeración y espacio</li>
+                    <li><strong>Aplicar:</strong> Estándares internacionales (TIA-942, Uptime Institute)</li>
+                    <li><strong>Simular:</strong> Diseños usando software especializado</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Bass, L., Clements, P., & Kazman, R. (2021). <em>Software architecture in practice</em> (4th ed.). Addison-Wesley Professional.
+            </div>
+        </div>
+
+        <!-- Slide 2: Fundamentos del Datacenter -->
+        <div class="slide">
+            <h1>FUNDAMENTOS DEL DATACENTER</h1>
+            <h2>🏢 Definición y Componentes</h2>
+            <div class="highlight">
+                <p><strong>Datacenter:</strong> Instalación especializada que alberga equipos de TI críticos, diseñada para proporcionar disponibilidad, seguridad y rendimiento óptimos (Mell & Grance, 2023).</p>
+            </div>
+
+            <h2>🔧 Componentes Principales</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>⚡ Sistemas Eléctricos</h3>
+                    <ul>
+                        <li>UPS (Sistemas de alimentación ininterrumpida)</li>
+                        <li>Generadores de respaldo</li>
+                        <li>PDU (Unidades de distribución de energía)</li>
+                        <li>Tableros de distribución</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>❄️ Sistemas de Refrigeración</h3>
+                    <ul>
+                        <li>CRAC (Computer Room Air Conditioning)</li>
+                        <li>Sistemas de aire acondicionado de precisión</li>
+                        <li>Gestión de flujo de aire caliente/frío</li>
+                        <li>Monitoreo de temperatura y humedad</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>🔒 Seguridad Física</h3>
+                    <ul>
+                        <li>Control de acceso biométrico</li>
+                        <li>Sistemas de videovigilancia</li>
+                        <li>Detección y supresión de incendios</li>
+                        <li>Perímetros de seguridad</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>🌐 Infraestructura de Red</h3>
+                    <ul>
+                        <li>Cableado estructurado</li>
+                        <li>Equipos de networking</li>
+                        <li>Salas de comunicaciones</li>
+                        <li>Conexiones a internet redundantes</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="reference">
+                The Open Group. (2022). <em>TOGAF® standard, version 10 - enterprise edition</em>. The Open Group.
+            </div>
+        </div>
+
+        <!-- Slide 3: Estándares y Clasificación -->
+        <div class="slide">
+            <h1>ESTÁNDARES INTERNACIONALES</h1>
+            <h2>📊 Clasificación por Niveles (Tiers)</h2>
+            <div class="tier-grid">
+                <div class="tier-card tier-1">
+                    <h3>Tier I - Básico</h3>
+                    <p><strong>Disponibilidad: 99.671%</strong></p>
+                    <ul style="text-align: left;">
+                        <li>28.8 horas de interrupción/año</li>
+                        <li>Sin redundancia</li>
+                        <li>Mantenimiento requiere parada</li>
+                        <li>Un solo path de distribución</li>
+                    </ul>
+                </div>
+                <div class="tier-card tier-2">
+                    <h3>Tier II - Redundante</h3>
+                    <p><strong>Disponibilidad: 99.741%</strong></p>
+                    <ul style="text-align: left;">
+                        <li>22 horas de interrupción/año</li>
+                        <li>Componentes redundantes</li>
+                        <li>Un solo path de distribución</li>
+                        <li>Mantenimiento requiere parada</li>
+                    </ul>
+                </div>
+                <div class="tier-card tier-3">
+                    <h3>Tier III - Concurrente</h3>
+                    <p><strong>Disponibilidad: 99.982%</strong></p>
+                    <ul style="text-align: left;">
+                        <li>1.6 horas de interrupción/año</li>
+                        <li>Múltiples paths de distribución</li>
+                        <li>Mantenimiento sin parada</li>
+                        <li>Redundancia N+1</li>
+                    </ul>
+                </div>
+                <div class="tier-card tier-4">
+                    <h3>Tier IV - Tolerante a Fallas</h3>
+                    <p><strong>Disponibilidad: 99.995%</strong></p>
+                    <ul style="text-align: left;">
+                        <li>0.4 horas de interrupción/año</li>
+                        <li>Paths completamente redundantes</li>
+                        <li>Tolerancia a cualquier falla</li>
+                        <li>Redundancia 2N+1</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🏗️ Estándar TIA-942</h2>
+            <div class="highlight">
+                <h3>Requisitos de Diseño:</h3>
+                <ul>
+                    <li><strong>Espacio mínimo por rack:</strong> 1.2m x 1.2m (área de trabajo)</li>
+                    <li><strong>Altura de techo:</strong> Mínimo 2.6m, recomendado 3.0m</li>
+                    <li><strong>Carga del piso:</strong> Mínimo 732 kg/m² para áreas de equipos</li>
+                    <li><strong>Pasillos:</strong> Mínimo 1.2m entre filas de racks</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Telecommunications Industry Association. (2021). <em>TIA-942-B: Telecommunications infrastructure standard for data centers</em>. TIA.
+            </div>
+        </div>
+
+        <!-- Slide 4: Cálculos de Capacidad -->
+        <div class="slide">
+            <h1>CÁLCULOS DE CAPACIDAD</h1>
+            <h2>⚡ Cálculo de Potencia Eléctrica</h2>
+            <div class="calculation-step">
+                <h3>Paso 1: Potencia por Rack</h3>
+                <div class="formula-box">
+                    Potencia Total = Número de Servidores × Potencia por Servidor × Factor de Utilización
+                </div>
+                <p><strong>Ejemplo:</strong> 42 servidores × 300W × 0.8 = 10.08 kW por rack</p>
+            </div>
+
+            <div class="calculation-step">
+                <h3>Paso 2: UPS y Redundancia</h3>
+                <div class="formula-box">
+                    Capacidad UPS = Potencia Total × Factor de Crecimiento × Factor de Redundancia
+                </div>
+                <p><strong>Ejemplo:</strong> 100 kW × 1.25 × 1.5 = 187.5 kVA</p>
+            </div>
+
+            <h2>❄️ Cálculo de Refrigeración</h2>
+            <div class="calculation-step">
+                <h3>BTU Requeridos</h3>
+                <div class="formula-box">
+                    BTU/h = kW × 3412 × Factor de Calor
+                </div>
+                <p><strong>Factor de Calor:</strong> 1.3 (incluye calor de iluminación, personas, equipos auxiliares)</p>
+                <p><strong>Ejemplo:</strong> 100 kW × 3412 × 1.3 = 443,560 BTU/h</p>
+            </div>
+
+            <h2>📐 Cálculo de Espacio</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">0.6m²</span>
+                    <p>Espacio mínimo por rack (frontal)</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">2.4m²</span>
+                    <p>Área total por rack (incluyendo pasillos)</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">30%</span>
+                    <p>Espacio adicional para crecimiento</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">40%</span>
+                    <p>Área para infraestructura de soporte</p>
+                </div>
+            </div>
+            <div class="reference">
+                Kumar, S., Singh, A., & Patel, M. (2021). Performance analysis of on-premises vs cloud infrastructure: A systematic literature review. <em>Journal of Systems and Software</em>, 178, 110967.
+            </div>
+        </div>
+
+        <!-- Slide 5: Gestión Térmica -->
+        <div class="slide">
+            <h1>GESTIÓN TÉRMICA AVANZADA</h1>
+            <h2>🌡️ Principios de Flujo de Aire</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🔄 Separación de Aire</h3>
+                    <ul>
+                        <li><strong>Pasillo Frío:</strong> 18-27°C, alimenta la parte frontal</li>
+                        <li><strong>Pasillo Caliente:</strong> 35-40°C, extrae aire posterior</li>
+                        <li><strong>Confinamiento:</strong> Paneles para evitar mezcla</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>📊 Métricas de Eficiencia</h3>
+                    <ul>
+                        <li><strong>PUE:</strong> Power Usage Effectiveness < 1.5</li>
+                        <li><strong>DCiE:</strong> Data Center infrastructure Efficiency > 65%</li>
+                        <li><strong>SHI:</strong> Supply Heat Index</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🎯 Cálculo de PUE</h2>
+            <div class="calculation-step">
+                <h3>Fórmula del PUE</h3>
+                <div class="formula-box">
+                    PUE = Potencia Total del Datacenter / Potencia de Equipos de TI
+                </div>
+                <p><strong>Objetivo:</strong> PUE ≤ 1.25 (datacenter eficiente)</p>
+                <p><strong>Ejemplo:</strong> 150 kW total / 100 kW TI = PUE 1.5</p>
+            </div>
+
+            <h2>🔧 Estrategias de Optimización</h2>
+            <div class="highlight">
+                <h3>Tecnologías de Free Cooling</h3>
+                <ul>
+                    <li><strong>Economizador de Aire:</strong> Uso de aire exterior cuando T < 15°C</li>
+                    <li><strong>Enfriamiento Evaporativo:</strong> Reducción de 5-8°C por evaporación</li>
+                    <li><strong>Enfriamiento Líquido:</strong> Inmersión o contacto directo</li>
+                </ul>
+            </div>
+
+            <div class="case-study">
+                <h3>🌍 Caso: Google Datacenter Quilicura, Chile</h3>
+                <p><strong>Innovación:</strong> Uso de aire frío de los Andes para free cooling 60% del año</p>
+                <ul>
+                    <li><strong>PUE:</strong> 1.09 (uno de los más eficientes de Latinoamérica)</li>
+                    <li><strong>Ahorro energético:</strong> 40% comparado con refrigeración tradicional</li>
+                    <li><strong>Capacidad:</strong> 30 MW en 3 fases de construcción</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Microsoft Corporation. (2023). <em>Azure architecture center: Cloud design patterns</em>. Microsoft Press.
+            </div>
+        </div>
+
+        <!-- Slide 6: Sistemas de Alimentación -->
+        <div class="slide">
+            <h1>SISTEMAS DE ALIMENTACIÓN CRÍTICA</h1>
+            <h2>⚡ Arquitectura de Distribución Eléctrica</h2>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>CONFIGURACIÓN</th>
+                        <th>TIER I/II</th>
+                        <th>TIER III</th>
+                        <th>TIER IV</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>UPS</strong></td>
+                        <td>N (Simple)</td>
+                        <td>N+1</td>
+                        <td>2N</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Generadores</strong></td>
+                        <td>N</td>
+                        <td>N+1</td>
+                        <td>2N</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Paths de Distribución</strong></td>
+                        <td>1</td>
+                        <td>1 activo + 1 pasivo</td>
+                        <td>2 activos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mantenimiento</strong></td>
+                        <td>Con parada</td>
+                        <td>Sin parada</td>
+                        <td>Sin parada</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>🔋 Dimensionamiento de UPS</h2>
+            <div class="calculation-step">
+                <h3>Cálculo de Autonomía</h3>
+                <div class="formula-box">
+                    Tiempo de Autonomía = (Capacidad Batería × Voltaje × Eficiencia) / Carga
+                </div>
+                <p><strong>Estándar:</strong> 15 minutos mínimo para Tier I/II, 30 minutos para Tier III/IV</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">98%</span>
+                    <p>Eficiencia UPS moderna (online double-conversion)</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">15 seg</span>
+                    <p>Tiempo máximo de transferencia a generador</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">10 años</span>
+                    <p>Vida útil típica de baterías VRLA</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">80%</span>
+                    <p>Carga máxima recomendada para UPS</p>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h3>⚠️ Consideraciones Críticas</h3>
+                <ul>
+                    <li><strong>Factor de Potencia:</strong> Equipos modernos 0.9-0.95</li>
+                    <li><strong>Armónicos:</strong> THDi < 5% según IEEE 519</li>
+                    <li><strong>Temperatura:</strong> Baterías pierden 50% capacidad a 30°C</li>
+                    <li><strong>Mantenimiento:</strong> Pruebas mensuales obligatorias</li>
+                </ul>
+            </div>
+            <div class="reference">
+                International Organization for Standardization. (2022). <em>Information security management systems - Requirements (ISO/IEC 27001:2022)</em>. ISO.
+            </div>
+        </div>
+
+        <!-- Slide 7: Caso de Estudio Colombia -->
+        <div class="slide">
+            <h1>CASO DE ESTUDIO: DATACENTER COLOMBIA</h1>
+            
+            <div class="case-study">
+                <h3>🏢 Proyecto: Banco de la República - Centro de Datos Bogotá</h3>
+                <p><strong>Desafío:</strong> Diseñar datacenter Tier III para operaciones financieras críticas</p>
+                
+                <h3>📊 Especificaciones del Proyecto</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">500m²</span>
+                        <p>Área total de sala de servidores</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">200</span>
+                        <p>Racks de 42U planificados</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">1.6 MW</span>
+                        <p>Capacidad total de TI</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">2600m</span>
+                        <p>Altitud sobre el nivel del mar</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2>🧮 Cálculos Específicos para Bogotá</h2>
+            <div class="calculation-step">
+                <h3>Ajuste por Altitud</h3>
+                <div class="formula-box">
+                    Factor de Derating = 1 - (Altitud - 1000m) / 10000m
+                </div>
+                <p><strong>Bogotá (2600m):</strong> Factor = 1 - (2600-1000)/10000 = 0.84</p>
+                <p><strong>Impacto:</strong> Equipos operan al 84% de capacidad nominal</p>
+            </div>
+
+            <div class="calculation-step">
+                <h3>Refrigeración Ajustada</h3>
+                <ul>
+                    <li><strong>Temperatura ambiente promedio:</strong> 14°C (ventaja para free cooling)</li>
+                    <li><strong>Humedad relativa:</strong> 80% (requiere deshumidificación)</li>
+                    <li><strong>Free cooling potencial:</strong> 70% del año</li>
+                </ul>
+            </div>
+
+            <h2>💰 Análisis de Costos</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>COMPONENTE</th>
+                        <th>CAPEX (USD)</th>
+                        <th>OPEX ANUAL (USD)</th>
+                        <th>% DEL TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Construcción e Infraestructura</strong></td>
+                        <td>$2,500,000</td>
+                        <td>$125,000</td>
+                        <td>35%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sistemas Eléctricos</strong></td>
+                        <td>$1,800,000</td>
+                        <td>$180,000</td>
+                        <td>25%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Refrigeración</strong></td>
+                        <td>$1,200,000</td>
+                        <td>$240,000</td>
+                        <td>17%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Seguridad y Monitoreo</strong></td>
+                        <td>$800,000</td>
+                        <td>$80,000</td>
+                        <td>11%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Otros</strong></td>
+                        <td>$700,000</td>
+                        <td>$75,000</td>
+                        <td>12%</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="reference">
+                García, A., López, M., & Fernández, C. (2021). <em>Arquitecturas de sistemas en la era digital: Perspectiva latinoamericana</em>. Editorial Universidad Nacional de Colombia.
+            </div>
+        </div>
+
+        <!-- Slide 8: Herramientas de Simulación -->
+        <div class="slide">
+            <h1>HERRAMIENTAS DE SIMULACIÓN</h1>
+            <h2>💻 Software Especializado</h2>
+            
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🏗️ AutoCAD MEP</h3>
+                    <ul>
+                        <li>Diseño de planos eléctricos y mecánicos</li>
+                        <li>Cálculos automáticos de cargas</li>
+                        <li>Integración con bases de datos de equipos</li>
+                        <li>Generación de listas de materiales</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>🌡️ Future Facilities 6SigmaDC</h3>
+                    <ul>
+                        <li>Simulación CFD (Computational Fluid Dynamics)</li>
+                        <li>Análisis térmico en tiempo real</li>
+                        <li>Optimización de flujo de aire</li>
+                        <li>Predicción de hot spots</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>⚡ ETAP PowerStation</h3>
+                    <ul>
+                        <li>Análisis de sistemas eléctricos</li>
+                        <li>Estudios de flujo de carga</li>
+                        <li>Análisis de fallas y protecciones</li>
+                        <li>Simulación de transitorios</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>📐 Revit MEP</h3>
+                    <ul>
+                        <li>Modelado BIM (Building Information Modeling)</li>
+                        <li>Detección de interferencias</li>
+                        <li>Documentación automática</li>
+                        <li>Colaboración multidisciplinaria</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🎯 Metodología de Simulación</h2>
+            <div class="calculation-step">
+                <h3>Fase 1: Modelado Base</h3>
+                <ul>
+                    <li>Definir geometría del espacio (dimensiones, obstáculos)</li>
+                    <li>Ubicar equipos según estándares TIA-942</li>
+                    <li>Establecer parámetros ambientales</li>
+                </ul>
+            </div>
+
+            <div class="calculation-step">
+                <h3>Fase 2: Configuración de Cargas</h3>
+                <ul>
+                    <li>Asignar potencia por rack (kW)</li>
+                    <li>Definir perfiles de carga temporal</li>
+                    <li>Configurar sistemas de refrigeración</li>
+                </ul>
+            </div>
+
+            <div class="calculation-step">
+                <h3>Fase 3: Análisis y Optimización</h3>
+                <ul>
+                    <li>Ejecutar simulación CFD</li>
+                    <li>Identificar puntos críticos de temperatura</li>
+                    <li>Optimizar ubicación de equipos de enfriamiento</li>
+                    <li>Validar cumplimiento de estándares ASHRAE</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h3>🎓 Herramientas Académicas Gratuitas</h3>
+                <ul>
+                    <li><strong>OpenFOAM:</strong> Simulación CFD open source</li>
+                    <li><strong>FreeCAD:</strong> Diseño 3D paramétrico</li>
+                    <li><strong>QCAD:</strong> Dibujo técnico 2D</li>
+                    <li><strong>Google SketchUp:</strong> Modelado 3D básico</li>
+                </ul>
+            </div>
+            <div class="reference">
+                VMware Inc. (2023). <em>vSphere administration guide: Enterprise virtualization best practices</em>. VMware Press.
+            </div>
+        </div>
+
+        <!-- Slide 9: Taller Práctico -->
+        <div class="slide">
+            <h1>TALLER PRÁCTICO</h1>
+            
+            <div class="activity-box">
+                <h2>🛠️ LABORATORIO DE DISEÑO</h2>
+                <p><strong>Diseño de Datacenter para PYME Colombiana</strong></p>
+            </div>
+
+            <h2>📋 Especificaciones del Proyecto</h2>
+            <div class="highlight">
+                <h3>🏢 Empresa: FinTech Medellín S.A.S.</h3>
+                <ul>
+                    <li><strong>Sector:</strong> Servicios financieros digitales</li>
+                    <li><strong>Empleados:</strong> 200 personas</li>
+                    <li><strong>Transacciones:</strong> 50,000 diarias</li>
+                    <li><strong>Requerimiento:</strong> Tier III (99.982% disponibilidad)</li>
+                    <li><strong>Ubicación:</strong> Medellín (1,495 msnm)</li>
+                    <li><strong>Presupuesto:</strong> $800,000 USD</li>
+                </ul>
+            </div>
+
+            <h2>📐 Requerimientos Técnicos</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">40</span>
+                    <p>Servidores físicos requeridos</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">15</span>
+                    <p>Racks de 42U necesarios</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">80 kW</span>
+                    <p>Carga crítica de TI</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">5 años</span>
+                    <p>Proyección de crecimiento</p>
+                </div>
+            </div>
+
+            <h2>✅ Entregables del Taller</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>📊 Cálculos (Individual)</h3>
+                    <ul>
+                        <li>Dimensionamiento eléctrico completo</li>
+                        <li>Cálculo de refrigeración (BTU/h)</li>
+                        <li>Área total requerida (m²)</li>
+                        <li>Autonomía de UPS (minutos)</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>🏗️ Planos (Grupal)</h3>
+                    <ul>
+                        <li>Layout de sala de servidores</li>
+                        <li>Distribución eléctrica unifilar</li>
+                        <li>Sistema de refrigeración</li>
+                        <li>Rutas de cableado</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>💰 Presupuesto (Grupal)</h3>
+                    <ul>
+                        <li>CAPEX detallado por componente</li>
+                        <li>OPEX proyectado a 5 años</li>
+                        <li>ROI y tiempo de recuperación</li>
+                        <li>Análisis de riesgos</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>📈 Simulación (Grupal)</h3>
+                    <ul>
+                        <li>Modelo térmico básico</li>
+                        <li>Flujo de aire calculado</li>
+                        <li>Identificación de hot spots</li>
+                        <li>Recomendaciones de optimización</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Evaluación y Próxima Sesión -->
+        <div class="slide">
+            <h1>EVALUACIÓN Y SEGUIMIENTO</h1>
+            
+            <h2>📝 Criterios de Evaluación (Taller - 20%)</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>CRITERIO</th>
+                        <th>PESO</th>
+                        <th>DESCRIPCIÓN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Precisión de Cálculos</strong></td>
+                        <td>30%</td>
+                        <td>Exactitud en dimensionamiento eléctrico y térmico</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cumplimiento de Estándares</strong></td>
+                        <td>25%</td>
+                        <td>Adherencia a TIA-942 y clasificación Tier</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Calidad de Planos</strong></td>
+                        <td>25%</td>
+                        <td>Claridad técnica y detalle de documentación</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Viabilidad Económica</strong></td>
+                        <td>20%</td>
+                        <td>Realismo de presupuesto y justificación de decisiones</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>📚 Trabajo Independiente</h2>
+            <div class="highlight">
+                <h3>TID - Video Tutorial (25 min)</h3>
+                <p><strong>Contenido:</strong> "Principios de diseño de centros de datos" + Quiz de verificación</p>
+                <p><strong>Plataforma:</strong> Microsoft Learn - Azure Fundamentals</p>
+                <p><strong>Entrega:</strong> Certificado de finalización</p>
+            </div>
+
+            <div class="highlight">
+                <h3>TI - Ejercicio Práctico (4 horas)</h3>
+                <p><strong>Tarea:</strong> Diseño de sala de servidores para empresa mediana usando AutoCAD/Visio</p>
+                <p><strong>Empresa asignada:</strong> Clínica Cardiovascular Santa María (120 camas)</p>
+                <p><strong>Entrega:</strong> Planos técnicos + memoria de cálculo</p>
+                <p><strong>Fecha límite:</strong> Antes de la próxima sesión</p>
+            </div>
+
+            <div class="activity-box">
+                <h2>🔄 Próxima Sesión 3</h2>
+                <h3>Arquitectura de Servidores Físicos</h3>
+                <p><strong>Tema:</strong> CPU, memoria, almacenamiento y configuración de hardware empresarial</p>
+                <p><strong>Modalidad:</strong> Workshop + Laboratorio de configuración</p>
+            </div>
+
+            <div class="warning-box">
+                <h3>📋 Materiales para Próxima Clase</h3>
+                <ul>
+                    <li>Laptop con VMware Workstation o VirtualBox</li>
+                    <li>Acceso a simulador de servidor Dell/HP (se proporcionará link)</li>
+                    <li>Calculadora científica</li>
+                    <li>Cuaderno técnico para diagramas</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Anderson, P., Brown, L., & Davis, M. (2022). Cost-benefit analysis framework for on-premises to cloud migration decisions. <em>Communications of the ACM</em>, 65(8), 82-91.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">10</span>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="previousSlide()">⬅️ Anterior</button>
+        <button class="btn" onclick="nextSlide()">➡️ Siguiente</button>
+        <button class="btn" onclick="toggleFullscreen()">📺 Pantalla Completa</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 5 - Arquitectura de Sistemas Computacionales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            overflow: hidden;
+        }
+
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            display: none;
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            text-align: center;
+            border-bottom: 3px solid #2a5298;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #2a5298;
+            border-left: 5px solid #1e3c72;
+            padding-left: 15px;
+        }
+
+        .slide h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #1e3c72;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .slide ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8e6cf 0%, #dcedc1 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2a5298;
+        }
+
+        .warning-box {
+            background: linear-gradient(120deg, #ffd89b 0%, #ff9a56 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .evaluation-box {
+            background: linear-gradient(120deg, #e8f4fd 0%, #d1ecf1 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #1e3c72;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+        }
+
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .objective-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #2a5298;
+        }
+
+        .case-study {
+            background: linear-gradient(135deg, #e0c3fc 0%, #9bb5ff 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #1e3c72;
+        }
+
+        .activity-box {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .university-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 10px;
+            margin: -40px -40px 30px -40px;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .schedule-card {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid;
+        }
+
+        .time-1 { border-color: #28a745; background: #d4edda; }
+        .time-2 { border-color: #ffc107; background: #fff3cd; }
+        .time-3 { border-color: #fd7e14; background: #fce8d0; }
+        .time-4 { border-color: #dc3545; background: #f8d7da; }
+
+        .rubric-table {
+            font-size: 0.9em;
+        }
+
+        .reference {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .competency-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px solid #6c757d;
+        }
+
+        .project-phase {
+            background: linear-gradient(120deg, #e8f5e8 0%, #f0fff0 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .grade-scale {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .grade-item {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .grade-5 { background: #d4edda; color: #155724; }
+        .grade-4 { background: #d1ecf1; color: #0c5460; }
+        .grade-3 { background: #fff3cd; color: #856404; }
+        .grade-2 { background: #f8d7da; color: #721c24; }
+        .grade-1 { background: #f5c6cb; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="slideshow-container">
+        <!-- Slide 1: Título -->
+        <div class="slide active">
+            <div class="university-header">
+                <h3>FACULTAD DE INGENIERÍAS - INGENIERÍA DE SISTEMAS</h3>
+                <h4>Sexto Semestre</h4>
+            </div>
+            <h1>ARQUITECTURA DE SISTEMAS COMPUTACIONALES</h1>
+            <div style="text-align: center; margin: 40px 0;">
+                <h2 style="border: none; color: #1e3c72;">Sesión 5</h2>
+                <h3 style="color: #2a5298;">EVALUACIÓN PARCIAL 1</h3>
+                <h3 style="color: #666;">Fundamentos y Virtualización + Avance Proyecto</h3>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">60%</span>
+                    <p>Examen Teórico-Práctico</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">40%</span>
+                    <p>Presentación Avance 1</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">3 hrs</span>
+                    <p>Duración Total</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">25%</span>
+                    <p>Peso en Nota Final</p>
+                </div>
+            </div>
+
+            <div class="evaluation-box">
+                <h3>🎯 Objetivos de la Evaluación</h3>
+                <ul>
+                    <li><strong>Verificar:</strong> Comprensión de fundamentos de datacenter y virtualización</li>
+                    <li><strong>Evaluar:</strong> Aplicación práctica de conocimientos al caso GASES DE OCCIDENTE</li>
+                    <li><strong>Medir:</strong> Progreso en competencias ID1, ID2, ID4, ID7 del microcurrículo</li>
+                    <li><strong>Retroalimentar:</strong> Preparación para segundo corte (redes y almacenamiento)</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h3>📋 Materiales Permitidos</h3>
+                <ul>
+                    <li><strong>Examen:</strong> Solo calculadora científica y formularios proporcionados</li>
+                    <li><strong>Presentación:</strong> Laptop, proyector, material de apoyo visual</li>
+                    <li><strong>Prohibido:</strong> Internet, celulares, consulta entre estudiantes</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 2: Cronograma de la Sesión -->
+        <div class="slide">
+            <h1>CRONOGRAMA DE EVALUACIÓN</h1>
+            <h2>⏰ Distribución de Tiempo - 3 Horas</h2>
+            
+            <div class="schedule-grid">
+                <div class="schedule-card time-1">
+                    <h3>🕐 Primera Hora</h3>
+                    <h4>8:00 - 9:00 AM</h4>
+                    <p><strong>Examen Teórico</strong></p>
+                    <ul style="text-align: left;">
+                        <li>Conceptos fundamentales</li>
+                        <li>Comparaciones técnicas</li>
+                        <li>Preguntas de selección múltiple</li>
+                        <li>35 preguntas</li>
+                    </ul>
+                </div>
+                
+                <div class="schedule-card time-2">
+                    <h3>🕑 Segunda Hora</h3>
+                    <h4>9:00 - 10:00 AM</h4>
+                    <p><strong>Examen Práctico</strong></p>
+                    <ul style="text-align: left;">
+                        <li>Cálculos de dimensionamiento</li>
+                        <li>Diseño de arquitecturas</li>
+                        <li>Resolución de casos</li>
+                        <li>3 ejercicios prácticos</li>
+                    </ul>
+                </div>
+                
+                <div class="schedule-card time-3">
+                    <h3>🕒 Tercera Hora</h3>
+                    <h4>10:15 - 11:15 AM</h4>
+                    <p><strong>Presentaciones</strong></p>
+                    <ul style="text-align: left;">
+                        <li>8 minutos por estudiante</li>
+                        <li>2 minutos de preguntas</li>
+                        <li>Avance 1 del proyecto</li>
+                        <li>6 estudiantes por hora</li>
+                    </ul>
+                </div>
+                
+                <div class="schedule-card time-4">
+                    <h3>🕓 Cierre</h3>
+                    <h4>11:15 - 11:30 AM</h4>
+                    <p><strong>Retroalimentación</strong></p>
+                    <ul style="text-align: left;">
+                        <li>Autoevaluación</li>
+                        <li>Reflexión grupal</li>
+                        <li>Preparación corte 2</li>
+                        <li>Preguntas finales</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📋 Instrucciones Generales</h2>
+            <div class="evaluation-box">
+                <h4>Para el Examen:</h4>
+                <ul>
+                    <li><strong>Puntualidad:</strong> Inicio exacto a las 8:00 AM, no se permiten ingresos tardíos</li>
+                    <li><strong>Identificación:</strong> Documento de identidad obligatorio</li>
+                    <li><strong>Tiempo:</strong> 2 horas continuas sin pausa entre teórico y práctico</li>
+                    <li><strong>Entrega:</strong> Hojas de respuesta completamente diligenciadas</li>
+                </ul>
+                
+                <h4>Para las Presentaciones:</h4>
+                <ul>
+                    <li><strong>Orden:</strong> Según lista alfabética por apellidos</li>
+                    <li><strong>Tiempo estricto:</strong> 8 minutos presentación + 2 minutos preguntas</li>
+                    <li><strong>Tecnología:</strong> Probar conexión y archivos antes del inicio</li>
+                    <li><strong>Backup:</strong> Llevar presentación en USB como respaldo</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h3>⚠️ Políticas de Integridad Académica</h3>
+                <ul>
+                    <li>Cualquier intento de copia o fraude resulta en calificación de 0.0</li>
+                    <li>Dispositivos electrónicos deben estar apagados y guardados</li>
+                    <li>Consulta entre estudiantes no está permitida</li>
+                    <li>Respeto por el proceso evaluativo de todos los compañeros</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: Estructura del Examen Teórico -->
+        <div class="slide">
+            <h1>EXAMEN TEÓRICO (35%)</h1>
+            <h2>📚 Distribución de Contenidos</h2>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>SESIÓN</th>
+                        <th>TEMAS PRINCIPALES</th>
+                        <th>PREGUNTAS</th>
+                        <th>PUNTOS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Sesión 1</strong></td>
+                        <td>On-premises vs Cloud, contexto empresarial</td>
+                        <td>8</td>
+                        <td>23%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sesión 2</strong></td>
+                        <td>Diseño datacenter, estándares Tier, cálculos</td>
+                        <td>10</td>
+                        <td>29%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sesión 3</strong></td>
+                        <td>Arquitectura servidores, CPU, memoria, storage</td>
+                        <td>9</td>
+                        <td>26%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sesión 4</strong></td>
+                        <td>Virtualización, VMware, Hyper-V, Proxmox</td>
+                        <td>8</td>
+                        <td>22%</td>
+                    </tr>
+                    <tr style="background: #e3f2fd; font-weight: bold;">
+                        <td><strong>Total</strong></td>
+                        <td>Integración de conocimientos</td>
+                        <td><strong>35</strong></td>
+                        <td><strong>100%</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>📋 Tipos de Preguntas</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🔵 Selección Múltiple (20 preguntas)</h3>
+                    <ul>
+                        <li>Una respuesta correcta entre 4 opciones</li>
+                        <li>Conceptos fundamentales y definiciones</li>
+                        <li>Comparaciones entre tecnologías</li>
+                        <li><strong>Valor:</strong> 2 puntos c/u</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🔵 Verdadero/Falso (10 preguntas)</h3>
+                    <ul>
+                        <li>Afirmaciones técnicas específicas</li>
+                        <li>Debe justificar respuestas falsas</li>
+                        <li>Estándares y mejores prácticas</li>
+                        <li><strong>Valor:</strong> 1.5 puntos c/u</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🔵 Completar (5 preguntas)</h3>
+                    <ul>
+                        <li>Términos técnicos específicos</li>
+                        <li>Especificaciones numéricas clave</li>
+                        <li>Fórmulas y cálculos básicos</li>
+                        <li><strong>Valor:</strong> 3 puntos c/u</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📖 Ejemplos de Preguntas</h2>
+            <div class="case-study">
+                <h4>Ejemplo 1 - Selección Múltiple:</h4>
+                <p><strong>¿Cuál es la disponibilidad mínima garantizada por un datacenter Tier III?</strong></p>
+                <p>a) 99.671% b) 99.741% c) <strong>99.982%</strong> d) 99.995%</p>
+                
+                <h4>Ejemplo 2 - Verdadero/Falso:</h4>
+                <p><strong>V/F:</strong> VMware vSphere Enterprise Plus permite hasta 768 vCPUs por máquina virtual.</p>
+                <p><em>Respuesta: Verdadero (límite de vSphere 8.0)</em></p>
+                
+                <h4>Ejemplo 3 - Completar:</h4>
+                <p><strong>La fórmula para calcular el PUE es:</strong> _______________</p>
+                <p><em>Respuesta: Potencia Total del Datacenter / Potencia de Equipos de TI</em></p>
+            </div>
+
+            <div class="warning-box">
+                <h3>📝 Recomendaciones de Estudio</h3>
+                <ul>
+                    <li><strong>Repasar:</strong> Diapositivas de las 4 sesiones anteriores</li>
+                    <li><strong>Memorizar:</strong> Especificaciones técnicas clave y fórmulas</li>
+                    <li><strong>Practicar:</strong> Cálculos de dimensionamiento y PUE</li>
+                    <li><strong>Comprender:</strong> Diferencias entre plataformas de virtualización</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: Estructura del Examen Práctico -->
+        <div class="slide">
+            <h1>EXAMEN PRÁCTICO (25%)</h1>
+            <h2>🛠️ Ejercicios de Aplicación</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">3</span>
+                    <p>Ejercicios Prácticos</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">60</span>
+                    <p>Minutos de Duración</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">50</span>
+                    <p>Puntos Totales</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">25%</span>
+                    <p>Peso del Parcial</p>
+                </div>
+            </div>
+
+            <h2>📊 Distribución de Ejercicios</h2>
+            <div class="project-phase">
+                <h4>Ejercicio 1: Dimensionamiento de Datacenter (20 puntos)</h4>
+                <p><strong>Escenario:</strong> PYME con 150 empleados requiere nuevo datacenter</p>
+                <ul>
+                    <li>Calcular capacidad eléctrica requerida (UPS, generadores)</li>
+                    <li>Dimensionar sistema de refrigeración (BTU/h)</li>
+                    <li>Determinar área física necesaria (m²)</li>
+                    <li>Especificar clasificación Tier apropiada</li>
+                </ul>
+            </div>
+
+            <div class="project-phase">
+                <h4>Ejercicio 2: Especificación de Servidores (15 puntos)</h4>
+                <p><strong>Escenario:</strong> Base de datos Oracle para 500 usuarios concurrentes</p>
+                <ul>
+                    <li>Seleccionar familia de procesador y cantidad de cores</li>
+                    <li>Calcular memoria RAM requerida (SGA, PGA, OS)</li>
+                    <li>Diseñar configuración de almacenamiento RAID</li>
+                    <li>Especificar conectividad de red necesaria</li>
+                </ul>
+            </div>
+
+            <div class="project-phase">
+                <h4>Ejercicio 3: Diseño de Virtualización (15 puntos)</h4>
+                <p><strong>Escenario:</strong> Migración de 24 servidores físicos a infraestructura virtual</p>
+                <ul>
+                    <li>Calcular ratio de consolidación realista</li>
+                    <li>Dimensionar hosts físicos necesarios</li>
+                    <li>Comparar TCO de 3 plataformas (VMware, Hyper-V, Proxmox)</li>
+                    <li>Recomendar solución justificada técnica y económicamente</li>
+                </ul>
+            </div>
+
+            <h2>📋 Criterios de Evaluación</h2>
+            <table class="comparison-table rubric-table">
+                <thead>
+                    <tr>
+                        <th>CRITERIO</th>
+                        <th>EXCELENTE (90-100%)</th>
+                        <th>BUENO (75-89%)</th>
+                        <th>ACEPTABLE (60-74%)</th>
+                        <th>DEFICIENTE (0-59%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Cálculos</strong></td>
+                        <td>Precisos y metodología correcta</td>
+                        <td>Correctos con errores menores</td>
+                        <td>Metodología válida, errores cálculo</td>
+                        <td>Errores conceptuales graves</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Justificación</strong></td>
+                        <td>Técnicamente sólida y completa</td>
+                        <td>Bien fundamentada</td>
+                        <td>Justificación básica</td>
+                        <td>Sin fundamentación</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Aplicación</strong></td>
+                        <td>Solución viable y optimizada</td>
+                        <td>Solución práctica</td>
+                        <td>Solución básica funcional</td>
+                        <td>Solución inviable</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight">
+                <h3>🧮 Formularios Proporcionados</h3>
+                <ul>
+                    <li><strong>Potencia:</strong> Cálculo de UPS, generadores y consumo</li>
+                    <li><strong>Refrigeración:</strong> BTU/h por kW, factores de corrección</li>
+                    <li><strong>Memoria:</strong> Dimensionamiento Oracle SGA/PGA</li>
+                    <li><strong>RAID:</strong> Capacidades útiles por configuración</li>
+                    <li><strong>TCO:</strong> Plantilla de cálculo 3 años</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: Presentación Avance 1 -->
+        <div class="slide">
+            <h1>PRESENTACIÓN AVANCE 1 (40%)</h1>
+            <h2>🎯 Proyecto GASES DE OCCIDENTE</h2>
+            
+            <div class="evaluation-box">
+                <h3>📋 Estructura de la Presentación (8 minutos)</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>SECCIÓN</th>
+                            <th>CONTENIDO</th>
+                            <th>TIEMPO</th>
+                            <th>PUNTOS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Introducción</strong></td>
+                            <td>Análisis del RFP y requerimientos</td>
+                            <td>2 min</td>
+                            <td>20%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Diseño Técnico</strong></td>
+                            <td>Arquitectura datacenter + servidores</td>
+                            <td>4 min</td>
+                            <td>40%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Virtualización</strong></td>
+                            <td>Plataforma seleccionada y justificación</td>
+                            <td>1.5 min</td>
+                            <td>25%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Costos</strong></td>
+                            <td>CAPEX estimado y comparaciones</td>
+                            <td>0.5 min</td>
+                            <td>15%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>📊 Entregables Requeridos</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🏗️ Diseño de Datacenter</h3>
+                    <ul>
+                        <li><strong>Layout físico:</strong> Distribución de espacios</li>
+                        <li><strong>Cálculos:</strong> Potencia, refrigeración, área</li>
+                        <li><strong>Especificaciones:</strong> UPS, generadores, HVAC</li>
+                        <li><strong>Clasificación:</strong> Tier justificado</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>💻 Servidores y Hardware</h3>
+                    <ul>
+                        <li><strong>Bases de datos:</strong> 5 servidores especificados</li>
+                        <li><strong>Virtualización:</strong> 7 hosts dimensionados</li>
+                        <li><strong>Storage:</strong> SAN híbrido 166TB</li>
+                        <li><strong>Networking:</strong> Spine-Leaf 100G</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>☁️ Plataforma de Virtualización</h3>
+                    <ul>
+                        <li><strong>Selección:</strong> VMware/Hyper-V/Proxmox</li>
+                        <li><strong>Justificación:</strong> Técnica y económica</li>
+                        <li><strong>Licenciamiento:</strong> Costos detallados</li>
+                        <li><strong>Migración:</strong> Plan de transición</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🎯 Rúbrica de Evaluación</h2>
+            <table class="comparison-table rubric-table">
+                <thead>
+                    <tr>
+                        <th>CRITERIO</th>
+                        <th>PESO</th>
+                        <th>EXCELENTE (4.5-5.0)</th>
+                        <th>BUENO (4.0-4.4)</th>
+                        <th>ACEPTABLE (3.0-3.9)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Análisis RFP</strong></td>
+                        <td>20%</td>
+                        <td>Interpretación completa y precisa</td>
+                        <td>Interpretación correcta</td>
+                        <td>Interpretación básica</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Diseño Técnico</strong></td>
+                        <td>35%</td>
+                        <td>Solución viable y optimizada</td>
+                        <td>Solución técnicamente sólida</td>
+                        <td>Solución básica funcional</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Justificación</strong></td>
+                        <td>25%</td>
+                        <td>Argumentos técnicos sólidos</td>
+                        <td>Buena fundamentación</td>
+                        <td>Justificación básica</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Presentación</strong></td>
+                        <td>20%</td>
+                        <td>Profesional y clara</td>
+                        <td>Bien estructurada</td>
+                        <td>Comunicación aceptable</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="case-study">
+                <h3>✅ Lista de Verificación Pre-Presentación</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>Contenido Técnico:</h4>
+                        <ul>
+                            <li>☐ Análisis completo del RFP</li>
+                            <li>☐ Cálculos de dimensionamiento</li>
+                            <li>☐ Especificaciones detalladas</li>
+                            <li>☐ Justificación de decisiones</li>
+                            <li>☐ Estimación de costos</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Aspectos de Forma:</h4>
+                        <ul>
+                            <li>☐ Tiempo controlado (8 min)</li>
+                            <li>☐ Slides profesionales</li>
+                            <li>☐ Diagramas técnicos claros</li>
+                            <li>☐ Referencias bibliográficas</li>
+                            <li>☐ Backup en USB</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Competencias Evaluadas -->
+        <div class="slide">
+            <h1>COMPETENCIAS EVALUADAS</h1>
+            <h2>🎯 Mapeo con Microcurrículo</h2>
+            
+            <div class="competency-box">
+                <h3>📚 Competencia General del Curso</h3>
+                <p><strong>"Implementa la arquitectura adecuada para obtener información que mejore los procesos organizacionales y la toma de decisiones."</strong></p>
+            </div>
+
+            <h2>📋 Indicadores de Desempeño Evaluados</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>INDICADOR</th>
+                        <th>EXAMEN TEÓRICO</th>
+                        <th>EXAMEN PRÁCTICO</th>
+                        <th>PRESENTACIÓN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>ID1</strong></td>
+                        <td>Describe elementos de arquitectura de datos</td>
+                        <td>✓ Alto</td>
+                        <td>✓ Medio</td>
+                        <td>✓ Alto</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ID2</strong></td>
+                        <td>Planea etapas de construcción arquitectónica</td>
+                        <td>✓ Medio</td>
+                        <td>✓ Alto</td>
+                        <td>✓ Alto</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ID3</strong></td>
+                        <td>Aplica estándares de calidad</td>
+                        <td>✓ Alto</td>
+                        <td>✓ Medio</td>
+                        <td>✓ Medio</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ID4</strong></td>
+                        <td>Reconoce tipos de arquitecturas</td>
+                        <td>✓ Alto</td>
+                        <td>✓ Alto</td>
+                        <td>✓ Alto</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ID7</strong></td>
+                        <td>Utiliza referencias internacionales</td>
+                        <td>✓ Bajo</td>
+                        <td>✓ Bajo</td>
+                        <td>✓ Alto</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>🎓 Saberes Evaluados por Tipo</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>📖 Conceptuales</h3>
+                    <ul>
+                        <li>Fundamentos de datacenter</li>
+                        <li>Tipos de hipervisores</li>
+                        <li>Estándares TIA-942</li>
+                        <li>Modelos de virtualización</li>
+                        <li>Arquitecturas on-premises vs cloud</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🛠️ Procedimentales</h3>
+                    <ul>
+                        <li>Cálculo de capacidades</li>
+                        <li>Dimensionamiento de hardware</li>
+                        <li>Comparación de plataformas</li>
+                        <li>Diseño de arquitecturas</li>
+                        <li>Análisis costo-beneficio</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🤝 Actitudinales</h3>
+                    <ul>
+                        <li>Pensamiento analítico</li>
+                        <li>Actitud crítica técnica</li>
+                        <li>Comunicación efectiva</li>
+                        <li>Trabajo profesional</li>
+                        <li>Ética en evaluación</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📈 Escala de Valoración</h2>
+            <div class="grade-scale">
+                <div class="grade-item grade-5">
+                    <div>5.0 - 4.5</div>
+                    <small>EXCELENTE</small>
+                </div>
+                <div class="grade-item grade-4">
+                    <div>4.4 - 4.0</div>
+                    <small>BUENO</small>
+                </div>
+                <div class="grade-item grade-3">
+                    <div>3.9 - 3.0</div>
+                    <small>ACEPTABLE</small>
+                </div>
+                <div class="grade-item grade-2">
+                    <div>2.9 - 2.0</div>
+                    <small>INSUFICIENTE</small>
+                </div>
+                <div class="grade-item grade-1">
+                    <div>1.9 - 0.0</div>
+                    <small>DEFICIENTE</small>
+                </div>
+            </div>
+
+            <div class="highlight">
+                <h3>🎯 Nota Mínima Aprobatoria</h3>
+                <p><strong>3.0/5.0</strong> para considerar superadas las competencias básicas del primer corte.</p>
+                <p>Los estudiantes con nota inferior deberán reforzar conocimientos antes del segundo corte.</p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Retroalimentación y Autoevaluación -->
+        <div class="slide">
+            <h1>RETROALIMENTACIÓN</h1>
+            <h2>🔄 Proceso de Mejora Continua</h2>
+            
+            <div class="activity-box">
+                <h2>📝 AUTOEVALUACIÓN ESTUDIANTIL</h2>
+                <p><strong>Reflexión Individual sobre el Primer Corte</strong></p>
+            </div>
+
+            <h2>🤔 Preguntas de Autoevaluación</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>📚 Sobre el Aprendizaje</h3>
+                    <ol>
+                        <li>¿Qué conceptos domino completamente?</li>
+                        <li>¿En qué temas necesito reforzar?</li>
+                        <li>¿Cómo apliqué la teoría al proyecto?</li>
+                        <li>¿Qué habilidades técnicas desarrollé?</li>
+                    </ol>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🛠️ Sobre la Metodología</h3>
+                    <ol>
+                        <li>¿Los laboratorios fueron útiles?</li>
+                        <li>¿El proyecto integrador es efectivo?</li>
+                        <li>¿Las sesiones teóricas son claras?</li>
+                        <li>¿Qué mejorarías del curso?</li>
+                    </ol>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🎯 Para el Segundo Corte</h3>
+                    <ol>
+                        <li>¿Qué estrategias de estudio usaré?</li>
+                        <li>¿Cómo organizaré mejor mi tiempo?</li>
+                        <li>¿Qué recursos adicionales necesito?</li>
+                        <li>¿Cuáles son mis metas específicas?</li>
+                    </ol>
+                </div>
+            </div>
+
+            <h2>📊 Formulario de Retroalimentación</h2>
+            <div class="evaluation-box">
+                <h4>Califica de 1 a 5 los siguientes aspectos:</h4>
+                <table class="comparison-table" style="font-size: 0.9em;">
+                    <thead>
+                        <tr>
+                            <th>ASPECTO</th>
+                            <th>1 (DEFICIENTE)</th>
+                            <th>3 (ACEPTABLE)</th>
+                            <th>5 (EXCELENTE)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Claridad de contenidos</strong></td>
+                            <td>Difícil de entender</td>
+                            <td>Generalmente claro</td>
+                            <td>Muy claro y didáctico</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Utilidad de laboratorios</strong></td>
+                            <td>Poco prácticos</td>
+                            <td>Complementan teoría</td>
+                            <td>Muy aplicables</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Relevancia del proyecto</strong></td>
+                            <td>Desconectado</td>
+                            <td>Relacionado</td>
+                            <td>Muy realista</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nivel de exigencia</strong></td>
+                            <td>Muy bajo/alto</td>
+                            <td>Apropiado</td>
+                            <td>Desafiante pero justo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>🎯 Plan de Mejoramiento Individual</h2>
+            <div class="case-study">
+                <h3>📋 Plantilla de Plan de Acción</h3>
+                <div class="project-phase">
+                    <h4>1. Fortalezas Identificadas:</h4>
+                    <p>• _________________________________</p>
+                    <p>• _________________________________</p>
+                </div>
+                
+                <div class="project-phase">
+                    <h4>2. Áreas de Mejora:</h4>
+                    <p>• _________________________________</p>
+                    <p>• _________________________________</p>
+                </div>
+                
+                <div class="project-phase">
+                    <h4>3. Acciones Específicas:</h4>
+                    <p>• _________________________________</p>
+                    <p>• _________________________________</p>
+                </div>
+                
+                <div class="project-phase">
+                    <h4>4. Recursos Necesarios:</h4>
+                    <p>• _________________________________</p>
+                    <p>• _________________________________</p>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h3>📅 Compromisos para el Segundo Corte</h3>
+                <ul>
+                    <li><strong>Fecha de entrega:</strong> Plan de mejoramiento individual</li>
+                    <li><strong>Seguimiento:</strong> Revisión semanal de avances</li>
+                    <li><strong>Apoyo:</strong> Tutorías disponibles miércoles 2-4 PM</li>
+                    <li><strong>Recursos:</strong> Material adicional en plataforma</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: Preparación Segundo Corte -->
+        <div class="slide">
+            <h1>PREPARACIÓN SEGUNDO CORTE</h1>
+            <h2>🚀 Redes y Almacenamiento Empresarial</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">6-10</span>
+                    <p>Sesiones Programadas</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">LAN/SAN</span>
+                    <p>Arquitecturas de Red</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">RAID/HA</span>
+                    <p>Sistemas Almacenamiento</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">24/7</span>
+                    <p>Monitoreo y Gestión</p>
+                </div>
+            </div>
+
+            <h2>📅 Cronograma del Segundo Corte</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>SESIÓN</th>
+                        <th>TEMA</th>
+                        <th>MODALIDAD</th>
+                        <th>ENTREGABLE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>6</strong></td>
+                        <td>Arquitecturas de Red On-Premises</td>
+                        <td>Lab intensivo</td>
+                        <td>Topología de red</td>
+                    </tr>
+                    <tr>
+                        <td><strong>7</strong></td>
+                        <td>Sistemas de Almacenamiento SAN/NAS</td>
+                        <td>Workshop</td>
+                        <td>Diseño de storage</td>
+                    </tr>
+                    <tr>
+                        <td><strong>8</strong></td>
+                        <td>Alta Disponibilidad y Clustering</td>
+                        <td>Seminario + Lab</td>
+                        <td>Plan de continuidad</td>
+                    </tr>
+                    <tr>
+                        <td><strong>9</strong></td>
+                        <td>Monitoreo y Gestión 24/7</td>
+                        <td>Taller integrador</td>
+                        <td>Dashboard de monitoreo</td>
+                    </tr>
+                    <tr style="background: #fff3cd;">
+                        <td><strong>10</strong></td>
+                        <td>Evaluación Parcial 2</td>
+                        <td>Examen + Avance 2</td>
+                        <td>Infraestructura completa</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>🎯 Objetivos del Segundo Corte</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🌐 Arquitecturas de Red</h3>
+                    <ul>
+                        <li>Diseño LAN empresarial</li>
+                        <li>Implementación SAN/NAS</li>
+                        <li>Configuración VLANs y QoS</li>
+                        <li>Seguridad perimetral</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>💾 Sistemas de Storage</h3>
+                    <ul>
+                        <li>Configuraciones RAID avanzadas</li>
+                        <li>Almacenamiento distribuido</li>
+                        <li>Políticas de backup</li>
+                        <li>Disaster recovery</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>📊 Gestión y Monitoreo</h3>
+                    <ul>
+                        <li>Herramientas de monitoreo</li>
+                        <li>Alertas proactivas</li>
+                        <li>Dashboards ejecutivos</li>
+                        <li>Métricas de rendimiento</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📚 Trabajo Independiente - Vacaciones</h2>
+            <div class="highlight">
+                <h3>TID - Preparación Técnica (2 horas)</h3>
+                <ul>
+                    <li><strong>Lectura:</strong> "Enterprise Network Design" - Capítulos 3-5</li>
+                    <li><strong>Videos:</strong> Cisco Networking Academy - CCNA módulos</li>
+                    <li><strong>Simulador:</strong> Packet Tracer configuraciones básicas</li>
+                    <li><strong>Entrega:</strong> Laboratorio virtual de red empresarial</li>
+                </ul>
+            </div>
+
+            <div class="case-study">
+                <h3>TI - Investigación de Mercado (6 horas)</h3>
+                <p><strong>Tema:</strong> "Proveedores de Almacenamiento Empresarial en Colombia"</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>Aspectos a Investigar:</h4>
+                        <ul>
+                            <li>Principales vendors (Dell EMC, NetApp, HPE)</li>
+                            <li>Distribuidores locales autorizados</li>
+                            <li>Precios referenciales 2024</li>
+                            <li>Casos de implementación exitosos</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Entregable:</h4>
+                        <ul>
+                            <li>Informe comparativo 4 páginas</li>
+                            <li>Matriz de decisión por capacidad/precio</li>
+                            <li>Recomendación para GASES DE OCCIDENTE</li>
+                            <li>Referencias de al menos 5 fuentes</li>
+                        </ul>
+                    </div>
+                </div>
+                <p><strong>Fecha límite:</strong> Primera sesión después de vacaciones</p>
+            </div>
+
+            <div class="warning-box">
+                <h3>📋 Preparativos para Regreso</h3>
+                <ul>
+                    <li><strong>Software:</strong> Instalar Cisco Packet Tracer 8.2+</li>
+                    <li><strong>Cuenta:</strong> Crear usuario en Cisco NetAcad</li>
+                    <li><strong>Documentos:</strong> Avance del proyecto actualizado</li>
+                    <li><strong>Hardware:</strong> Verificar laboratorio de redes funcional</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: Resultados y Calificaciones -->
+        <div class="slide">
+            <h1>RESULTADOS Y CALIFICACIONES</h1>
+            <h2>📈 Publicación de Notas</h2>
+            
+            <div class="evaluation-box">
+                <h3>📅 Cronograma de Entrega</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>COMPONENTE</th>
+                            <th>FECHA PUBLICACIÓN</th>
+                            <th>MEDIO</th>
+                            <th>OBSERVACIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Examen Teórico</strong></td>
+                            <td>3 días hábiles</td>
+                            <td>Plataforma LMS</td>
+                            <td>Con solucionario detallado</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Examen Práctico</strong></td>
+                            <td>5 días hábiles</td>
+                            <td>Plataforma LMS</td>
+                            <td>Retroalimentación individual</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Presentaciones</strong></td>
+                            <td>Mismo día</td>
+                            <td>Comunicación directa</td>
+                            <td>Comentarios inmediatos</td>
+                        </tr>
+                        <tr style="background: #e3f2fd;">
+                            <td><strong>Nota Final Parcial 1</strong></td>
+                            <td>7 días hábiles</td>
+                            <td>Sistema académico</td>
+                            <td>Oficial e irrevocable</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>🔄 Proceso de Reclamaciones</h2>
+            <div class="highlight">
+                <h3>📋 Procedimiento para Solicitar Revisión</h3>
+                <ol>
+                    <li><strong>Plazo:</strong> Máximo 3 días hábiles después de publicación</li>
+                    <li><strong>Formato:</strong> Solicitud escrita con argumentos técnicos específicos</li>
+                    <li><strong>Evidencia:</strong> Referenciar pregunta exacta y justificar respuesta</li>
+                    <li><strong>Revisión:</strong> Comité académico emite concepto en 5 días</li>
+                    <li><strong>Decisión:</strong> Única e inapelable</li>
+                </ol>
+            </div>
+
+            <h2>📊 Estadísticas de Rendimiento</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">85%</span>
+                    <p>Meta de Aprobación Corte 1</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">4.2</span>
+                    <p>Promedio Esperado</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">15%</span>
+                    <p>Estudiantes Requieren Refuerzo</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">3</span>
+                    <p>Tutorías Semanales Disponibles</p>
+                </div>
+            </div>
+
+            <h2>🎯 Plan de Apoyo Académico</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>📚 Para Estudiantes < 3.0</h3>
+                    <ul>
+                        <li><strong>Tutoría obligatoria:</strong> 2 horas semanales</li>
+                        <li><strong>Material adicional:</strong> Ejercicios de refuerzo</li>
+                        <li><strong>Evaluación diagnóstica:</strong> Al inicio del corte 2</li>
+                        <li><strong>Seguimiento:</strong> Revisión quincenal de avances</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>⭐ Para Estudiantes > 4.5</h3>
+                    <ul>
+                        <li><strong>Proyecto avanzado:</strong> Roles de liderazgo técnico</li>
+                        <li><strong>Mentoring:</strong> Apoyo a compañeros en dificultades</li>
+                        <li><strong>Investigación:</strong> Temas especializados opcionales</li>
+                        <li><strong>Certificaciones:</strong> Preparación para exámenes vendor</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🎯 Para Todos los Estudiantes</h3>
+                    <ul>
+                        <li><strong>Retroalimentación:</strong> Sesión grupal de análisis</li>
+                        <li><strong>Recursos:</strong> Biblioteca digital especializada</li>
+                        <li><strong>Comunidad:</strong> Foro técnico de discusión</li>
+                        <li><strong>Networking:</strong> Conexión con profesionales del sector</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="case-study">
+                <h3>🏆 Reconocimientos Académicos</h3>
+                <p><strong>Mejor Proyecto del Corte:</strong> Presentación técnica más sobresaliente</p>
+                <ul>
+                    <li>Reconocimiento público en ceremonia académica</li>
+                    <li>Posibilidad de presentación en congreso estudiantil</li>
+                    <li>Recomendación para prácticas profesionales</li>
+                    <li>Certificado de excelencia académica</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h3>⚠️ Recordatorio Importante</h3>
+                <p>El Parcial 1 representa el <strong>25% de la nota final</strong> del curso. Los estudiantes deben mantener un promedio mínimo de <strong>3.0/5.0</strong> en cada corte para aprobar la asignatura.</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Cierre y Próximos Pasos -->
+        <div class="slide">
+            <h1>CIERRE Y PRÓXIMOS PASOS</h1>
+            <h2>🎯 Reflexión del Primer Corte</h2>
+            
+            <div class="activity-box">
+                <h2>✅ LOGROS ALCANZADOS</h2>
+                <p><strong>Competencias Desarrolladas en 4 Sesiones Intensivas</strong></p>
+            </div>
+
+            <h2>🏆 Hitos Completados</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>📚 Conocimientos Teóricos</h3>
+                    <ul>
+                        <li>✓ Fundamentos de datacenters empresariales</li>
+                        <li>✓ Estándares internacionales (TIA-942, Uptime)</li>
+                        <li>✓ Arquitectura de servidores modernos</li>
+                        <li>✓ Tecnologías de virtualización</li>
+                        <li>✓ Comparación on-premises vs cloud</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🛠️ Habilidades Prácticas</h3>
+                    <ul>
+                        <li>✓ Cálculos de dimensionamiento técnico</li>
+                        <li>✓ Configuración de hipervisores</li>
+                        <li>✓ Diseño de infraestructura física</li>
+                        <li>✓ Análisis económico comparativo</li>
+                        <li>✓ Documentación técnica profesional</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>💼 Proyecto Real</h3>
+                    <ul>
+                        <li>✓ Análisis completo RFP empresarial</li>
+                        <li>✓ Propuesta técnica viable</li>
+                        <li>✓ Justificación de decisiones</li>
+                        <li>✓ Presentación profesional</li>
+                        <li>✓ Aplicación directa de conocimientos</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🚀 Proyección al Segundo Corte</h2>
+            <div class="case-study">
+                <h3>🎯 Metas para las Próximas 5 Sesiones</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>ÁREA</th>
+                            <th>OBJETIVO</th>
+                            <th>COMPETENCIA</th>
+                            <th>APLICACIÓN GDO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Redes</strong></td>
+                            <td>Diseñar arquitectura LAN/SAN completa</td>
+                            <td>ID4, ID5</td>
+                            <td>Red empresarial 200 empleados</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Storage</strong></td>
+                            <td>Implementar sistemas almacenamiento HA</td>
+                            <td>ID3, ID5</td>
+                            <td>SAN híbrido 166TB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Clustering</strong></td>
+                            <td>Configurar alta disponibilidad</td>
+                            <td>ID5, ID8</td>
+                            <td>Cluster N+1 servidores</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Monitoreo</strong></td>
+                            <td>Gestionar infraestructura 24/7</td>
+                            <td>ID3, ID6</td>
+                            <td>Dashboard ejecutivo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>📈 Desarrollo de Competencias Profesionales</h2>
+            <div class="highlight">
+                <h3>🔄 Competencias Transversales Desarrolladas</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>Técnicas:</h4>
+                        <ul>
+                            <li>Análisis de requerimientos empresariales</li>
+                            <li>Diseño de soluciones escalables</li>
+                            <li>Evaluación técnico-económica</li>
+                            <li>Documentación profesional</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Blandas:</h4>
+                        <ul>
+                            <li>Comunicación técnica efectiva</li>
+                            <li>Trabajo bajo presión (exámenes)</li>
+                            <li>Pensamiento crítico y analítico</li>
+                            <li>Presentación profesional</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h2>💡 Mensaje Motivacional</h2>
+            <div class="evaluation-box">
+                <h3>🌟 "El Camino del Arquitecto de Sistemas"</h3>
+                <p>Han completado exitosamente el primer cuarto del camino hacia convertirse en arquitectos de sistemas computacionales. Cada cálculo de dimensionamiento, cada configuración de hipervisor, cada análisis de costos los acerca más a ser los profesionales que las empresas colombianas necesitan.</p>
+                
+                <p><strong>El proyecto GASES DE OCCIDENTE</strong> no es solo un ejercicio académico: es su oportunidad de demostrar que pueden abordar desafíos reales del sector productivo con soluciones técnicamente sólidas y económicamente viables.</p>
+                
+                <p><em>"La excelencia técnica se construye día a día, con cada problema resuelto y cada nueva competencia desarrollada."</em></p>
+            </div>
+
+            <div class="activity-box">
+                <h2>🤝 ¡FELICITACIONES POR COMPLETAR EL PRIMER CORTE!</h2>
+                <p><strong>Ahora, ¡preparémonos para dominar las redes y el almacenamiento empresarial!</strong></p>
+            </div>
+
+            <div class="warning-box">
+                <h3>📞 Contacto y Soporte</h3>
+                <ul>
+                    <li><strong>Tutorías:</strong> Miércoles 2:00-4:00 PM, Oficina 304</li>
+                    <li><strong>Email:</strong> arquitectura.sistemas@uac.edu.co</li>
+                    <li><strong>Foro del curso:</strong> Plataforma LMS 24/7</li>
+                    <li><strong>Emergencias académicas:</strong> WhatsApp grupo oficial</li>
+                </ul>
+            </div>
+
+            <div class="reference">
+                ¡Excelente trabajo en este primer corte! Su dedicación y esfuerzo son la base del éxito profesional que les espera.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">10</span>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="previousSlide()">⬅️ Anterior</button>
+        <button class="btn" onclick="nextSlide()">➡️ Siguiente</button>
+        <button class="btn" onclick="toggleFullscreen()">📺 Pantalla Completa</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

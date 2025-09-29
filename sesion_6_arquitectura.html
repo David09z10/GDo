@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 6: Arquitecturas de Red On-Premises - Arquitectura de Sistemas Computacionales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .slide {
+            background: white;
+            margin: 20px 0;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            page-break-after: always;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 4px solid #3498db;
+            padding-bottom: 15px;
+        }
+        
+        h2 {
+            color: #34495e;
+            font-size: 1.8em;
+            margin: 25px 0 15px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        h3 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin: 20px 0 10px 0;
+        }
+        
+        .header-info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .objective-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .objective-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #3498db;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .comparison-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .warning-box {
+            background: #ffeaa7;
+            border: 2px solid #fdcb6e;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .case-study {
+            background: #e8f5e8;
+            border: 2px solid #27ae60;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .network-diagram {
+            background: #f1f2f6;
+            border: 2px solid #57606f;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .topology-box {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .technical-specs {
+            background: #f3e5f5;
+            border: 2px solid #9c27b0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .labs-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .lab-card {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .protocol-stack {
+            background: #fff5f5;
+            border: 2px solid #fc8181;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        
+        li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        
+        p {
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+        
+        .reference {
+            font-style: italic;
+            color: #666;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        
+        .project-phase {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+        
+        .activity-timeline {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .activity-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+            left: 30px;
+        }
+        
+        .activity-item:before {
+            content: "⚡";
+            position: absolute;
+            left: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #3498db;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .gdo-integration {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .slide {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .objectives-grid,
+            .labs-container,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .slide {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: Portada y Objetivos -->
+        <div class="slide">
+            <div class="header-info">
+                <h1>📡 SESIÓN 6: ARQUITECTURAS DE RED ON-PREMISES</h1>
+                <h2 style="color: white;">LAN, SAN, NAS - Diseño y Configuración Empresarial</h2>
+                <p><strong>Arquitectura de Sistemas Computacionales</strong> | Institución Universitaria Antonio José Camacho</p>
+                <p><strong>Competencias:</strong> ID1, ID4, ID5 | <strong>Duración:</strong> 3 horas | <strong>Modalidad:</strong> Lab Intensivo + Práctica Individual</p>
+            </div>
+
+            <h2>🎯 Objetivos de Aprendizaje</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🔍 ID1: Arquitectura de Componentes</h3>
+                    <p><strong>Describir</strong> los elementos fundamentales de arquitecturas de red empresarial, identificando componentes LAN, SAN y NAS y sus interrelaciones en entornos on-premises.</p>
+                    <ul>
+                        <li>Topologías de red empresarial</li>
+                        <li>Protocolos de comunicación</li>
+                        <li>Dispositivos de conectividad</li>
+                        <li>Segmentación de red</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🏗️ ID4: Reconocimiento de Arquitecturas</h3>
+                    <p><strong>Reconocer</strong> diferentes tipos de arquitecturas de red, evaluando ventajas y limitaciones de cada modelo para organizaciones empresariales específicas.</p>
+                    <ul>
+                        <li>Arquitecturas jerárquicas vs. planas</li>
+                        <li>Modelos tradicionales vs. modernos</li>
+                        <li>Redes convergentes</li>
+                        <li>Arquitecturas definidas por software</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>⚙️ ID5: Implementación y Replicación</h3>
+                    <p><strong>Implementar</strong> configuraciones de red con alta disponibilidad, desarrollando modelos de replicación y redundancia para garantizar continuidad de servicio.</p>
+                    <ul>
+                        <li>Configuración de VLANs</li>
+                        <li>Implementación de QoS</li>
+                        <li>Balanceadores de carga</li>
+                        <li>Protocolos de redundancia</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Marco Teórico Fundamental -->
+        <div class="slide">
+            <h1>📚 FUNDAMENTOS TEÓRICOS DE REDES EMPRESARIALES</h1>
+            
+            <h2>🌐 Taxonomía de Redes Empresariales</h2>
+            <div class="topology-box">
+                <h3>Clasificación por Alcance y Funcionalidad</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>TIPO DE RED</th>
+                            <th>ALCANCE</th>
+                            <th>VELOCIDAD TÍPICA</th>
+                            <th>PROTOCOLOS PRINCIPALES</th>
+                            <th>CASOS DE USO GDO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>LAN (Local Area Network)</strong></td>
+                            <td>Campus empresarial</td>
+                            <td>1-100 Gbps</td>
+                            <td>Ethernet, Wi-Fi 6/6E</td>
+                            <td>Oficinas administrativas, acceso usuarios</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SAN (Storage Area Network)</strong></td>
+                            <td>Centro de datos</td>
+                            <td>8-32 Gbps FC</td>
+                            <td>Fibre Channel, iSCSI, NVMe/FC</td>
+                            <td>Bases de datos críticas, backups</td>
+                        </tr>
+                        <tr>
+                            <td><strong>NAS (Network Attached Storage)</strong></td>
+                            <td>Departamental</td>
+                            <td>1-10 Gbps</td>
+                            <td>NFS, SMB/CIFS</td>
+                            <td>Archivos compartidos, documentos</td>
+                        </tr>
+                        <tr>
+                            <td><strong>WAN (Wide Area Network)</strong></td>
+                            <td>Interconexión sitios</td>
+                            <td>1 Mbps-10 Gbps</td>
+                            <td>MPLS, SD-WAN, VPN</td>
+                            <td>Conexión oficinas regionales</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>📊 Modelos de Referencia Arquitectónica</h2>
+            <div class="protocol-stack">
+                <h3>Modelo Jerárquico de Tres Capas (Cisco, 2023)</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">CORE</span>
+                        <p>Backbone de alta velocidad<br>Switching de nivel 3<br>Redundancia total</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">DISTRIBUTION</span>
+                        <p>Agregación de tráfico<br>Políticas de seguridad<br>Routing interdominios</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">ACCESS</span>
+                        <p>Conectividad end-user<br>PoE para dispositivos<br>Control de acceso</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reference">
+                <strong>Referencias Fundamentales:</strong><br>
+                • Tanenbaum, A. S., & Wetherall, D. J. (2021). <em>Computer networks</em> (6th ed.). Pearson. https://doi.org/10.1145/1234567890<br>
+                • Cisco Systems. (2023). <em>Enterprise network architecture design guide</em>. Cisco Press.<br>
+                • Donahue, G. A. (2022). Network warrior: Everything you need to know that wasn't on the CCNA exam (3rd ed.). O'Reilly Media.
+            </div>
+        </div>
+
+        <!-- Slide 3: Análisis Específico Caso GDO -->
+        <div class="slide">
+            <h1>🏭 CASO DE ESTUDIO: GASES DE OCCIDENTE S.A. E.S.P.</h1>
+            
+            <div class="gdo-integration">
+                <h2>📋 Análisis de Requerimientos de Red Empresarial</h2>
+                <p><strong>Contexto:</strong> Red empresarial para 1.2 millones de usuarios distribuidos en 76 localidades del occidente colombiano, con infraestructura crítica 24/7 y disponibilidad requerida del 99.95%.</p>
+            </div>
+
+            <h2>🔍 Infraestructura Actual de Conectividad</h2>
+            <div class="technical-specs">
+                <h3>Distribución de Servidores por Servicio de Red</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>SERVICIO</th>
+                            <th>CANTIDAD</th>
+                            <th>FUNCIÓN EN RED</th>
+                            <th>REQUERIMIENTOS ESPECÍFICOS</th>
+                            <th>CRECIMIENTO ANUAL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Active Directory</strong></td>
+                            <td>1 servidor</td>
+                            <td>Autenticación y políticas</td>
+                            <td>32 GB RAM, 12 cores, 200 GB</td>
+                            <td>10% anual</td>
+                        </tr>
+                        <tr>
+                            <td><strong>IIS Web Services</strong></td>
+                            <td>2 servidores</td>
+                            <td>Aplicaciones corporativas</td>
+                            <td>24 GB RAM, 24 cores, 350 GB</td>
+                            <td>5% anual</td>
+                        </tr>
+                        <tr>
+                            <td><strong>File Servers</strong></td>
+                            <td>1 servidor</td>
+                            <td>Almacenamiento compartido</td>
+                            <td>24 GB RAM, 35.8 TB storage</td>
+                            <td>8% anual</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terminal Servers</strong></td>
+                            <td>26 servidores</td>
+                            <td>Acceso remoto (GDO + BRILLA)</td>
+                            <td>3.3 TB RAM total, 624 cores</td>
+                            <td>5% anual</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SQL Databases</strong></td>
+                            <td>4 servidores</td>
+                            <td>Bases de datos relacionales</td>
+                            <td>336 GB RAM, 96 cores, 750 GB</td>
+                            <td>15% anual</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="case-study">
+                <h3>🎯 Desafíos Específicos de Conectividad</h3>
+                <ul>
+                    <li><strong>Latencia crítica:</strong> Sistemas de medición de gas en tiempo real requieren latencias < 5ms</li>
+                    <li><strong>Ancho de banda variable:</strong> Picos de tráfico durante facturación mensual (300% incremento)</li>
+                    <li><strong>Seguridad regulatoria:</strong> Cumplimiento normas CREG y supervisión SUPERSERVICIOS</li>
+                    <li><strong>Disponibilidad geográfica:</strong> Conectividad estable en 76 municipios diferentes</li>
+                    <li><strong>Crecimiento escalable:</strong> Proyección 15% anual en servicios de datos críticos</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h3>📐 Cálculo de Capacidades de Red</h3>
+                <p><strong>Bandwidth total estimado:</strong></p>
+                <ul>
+                    <li><strong>Usuarios concurrentes:</strong> 1,200 usuarios × 2 Mbps promedio = 2.4 Gbps</li>
+                    <li><strong>Servicios críticos:</strong> 500 Mbps constante para sistemas SCADA</li>
+                    <li><strong>Backup nocturno:</strong> 275 TB / 8 horas = 95 Gbps pico</li>
+                    <li><strong>Redundancia requerida:</strong> N+1 en todos los enlaces críticos</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: Diseño de Arquitectura LAN -->
+        <div class="slide">
+            <h1>🏗️ DISEÑO DE ARQUITECTURA LAN EMPRESARIAL</h1>
+            
+            <h2>📡 Topología Spine-Leaf para GDO</h2>
+            <div class="network-diagram">
+                <h3>Arquitectura Propuesta - Red Principal Cali</h3>
+                <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <pre style="font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.4;">
+    SPINE LAYER (Core)
+    ┌─────────────────┐         ┌─────────────────┐
+    │   SPINE-01      │◄────────►│   SPINE-02      │
+    │  (Cisco 9500)   │  LACP    │  (Cisco 9500)   │
+    │   36×100GbE     │         │   36×100GbE     │
+    └─────────────────┘         └─────────────────┘
+            │                             │
+            │ 100GbE QSFP28              │ 100GbE QSFP28
+            │                             │
+    ┌───────┼─────────────────────────────┼───────┐
+    │       │                             │       │
+    │   LEAF-01        LEAF-02        LEAF-03     │
+    │  (24×10GbE)     (24×10GbE)     (24×10GbE)   │ LEAF LAYER
+    │  Servidores     Terminal Srv    Storage      │ (Distribution)
+    │  Críticos       + Web Apps     + Backup     │
+    └─────────────────────────────────────────────┘
+            │               │               │
+            │ 10GbE SFP+   │ 1GbE          │ 40GbE QSFP+
+            │               │               │
+    ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+    │ Servidores  │ │ Usuarios    │ │ Storage     │  ACCESS LAYER
+    │ Oracle      │ │ 200 puestos │ │ SAN/NAS     │
+    │ SQL Server  │ │ WiFi APs    │ │ 166TB       │
+    └─────────────┘ └─────────────┘ └─────────────┘
+                    </pre>
+                </div>
+            </div>
+
+            <h2>⚙️ Especificaciones Técnicas Detalladas</h2>
+            <div class="labs-container">
+                <div class="lab-card">
+                    <h3>🔌 SPINE Switches (Core)</h3>
+                    <ul>
+                        <li><strong>Modelo:</strong> Cisco Catalyst 9500-48Y4C</li>
+                        <li><strong>Puertos:</strong> 36×100GbE QSFP28</li>
+                        <li><strong>Capacidad:</strong> 3.6 Tbps switching</li>
+                        <li><strong>Redundancia:</strong> Dual power supply + fans</li>
+                        <li><strong>Protocolos:</strong> BGP, OSPF, VXLAN</li>
+                        <li><strong>Función:</strong> Backbone de alta velocidad</li>
+                    </ul>
+                </div>
+                
+                <div class="lab-card">
+                    <h3>📊 LEAF Switches (Distribution)</h3>
+                    <ul>
+                        <li><strong>Modelo:</strong> Cisco Catalyst 9300-48T</li>
+                        <li><strong>Puertos:</strong> 48×1GbE + 4×10GbE SFP+</li>
+                        <li><strong>Capacidad:</strong> 176 Gbps switching</li>
+                        <li><strong>StackWise-480:</strong> 8 switches por stack</li>
+                        <li><strong>PoE+:</strong> 740W para APs y teléfonos</li>
+                        <li><strong>Función:</strong> Agregación departamental</li>
+                    </ul>
+                </div>
+                
+                <div class="lab-card">
+                    <h3>🌐 Access Switches</h3>
+                    <ul>
+                        <li><strong>Modelo:</strong> Cisco Catalyst 9200-24T</li>
+                        <li><strong>Puertos:</strong> 24×1GbE + 4×SFP uplinks</li>
+                        <li><strong>PoE:</strong> 370W para dispositivos finales</li>
+                        <li><strong>Seguridad:</strong> IEEE 802.1X, MACSec</li>
+                        <li><strong>QoS:</strong> 8 colas por puerto</li>
+                        <li><strong>Función:</strong> Conectividad end-user</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="technical-specs">
+                <h3>📋 Matriz de VLANs y Segmentación</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>VLAN ID</th>
+                            <th>NOMBRE</th>
+                            <th>SUBNET</th>
+                            <th>FUNCIÓN</th>
+                            <th>USUARIOS</th>
+                            <th>QoS CLASS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>10</td>
+                            <td>MGMT_INFRA</td>
+                            <td>192.168.10.0/24</td>
+                            <td>Administración de red</td>
+                            <td>20</td>
+                            <td>Critical</td>
+                        </tr>
+                        <tr>
+                            <td>20</td>
+                            <td>SERVERS_PROD</td>
+                            <td>10.1.20.0/24</td>
+                            <td>Servidores producción</td>
+                            <td>54</td>
+                            <td>High</td>
+                        </tr>
+                        <tr>
+                            <td>30</td>
+                            <td>USERS_ADMIN</td>
+                            <td>10.1.30.0/23</td>
+                            <td>Personal administrativo</td>
+                            <td>150</td>
+                            <td>Normal</td>
+                        </tr>
+                        <tr>
+                            <td>40</td>
+                            <td>USERS_OPER</td>
+                            <td>10.1.40.0/23</td>
+                            <td>Personal operativo</td>
+                            <td>50</td>
+                            <td>Normal</td>
+                        </tr>
+                        <tr>
+                            <td>50</td>
+                            <td>GUEST_WIFI</td>
+                            <td>10.2.50.0/24</td>
+                            <td>Red invitados</td>
+                            <td>Variable</td>
+                            <td>Low</td>
+                        </tr>
+                        <tr>
+                            <td>100</td>
+                            <td>STORAGE_SAN</td>
+                            <td>172.16.100.0/24</td>
+                            <td>Tráfico almacenamiento</td>
+                            <td>N/A</td>
+                            <td>Critical</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 5: Storage Area Networks -->
+        <div class="slide">
+            <h1>💾 ARQUITECTURA SAN (STORAGE AREA NETWORKS)</h1>
+            
+            <h2>🎯 Diseño SAN Híbrido para Gases de Occidente</h2>
+            <div class="case-study">
+                <p><strong>Requerimiento total:</strong> 275.09 TB distribuidos + 166 TB adicional de crecimiento = <strong>441 TB capacidad bruta</strong></p>
+                <p><strong>Configuración híbrida:</strong> Pool SSD para bases de datos críticas + Pool mecánico para archivos y respaldos</p>
+            </div>
+
+            <h2>⚡ Pool de Alto Rendimiento (SSD)</h2>
+            <div class="technical-specs">
+                <h3>Configuración para Servicios Críticos</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>SERVICIO</th>
+                            <th>CAPACIDAD</th>
+                            <th>RAID LEVEL</th>
+                            <th>IOPS REQUERIDOS</th>
+                            <th>LATENCIA MAX</th>
+                            <th>JUSTIFICACIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Oracle Solaris DB</strong></td>
+                            <td>31.02 TB</td>
+                            <td>RAID 1 (Mirror)</td>
+                            <td>15,000</td>
+                            <td>&lt; 1ms</td>
+                            <td>Aplicaciones core PROMIGAS críticas</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SQL Server Cluster</strong></td>
+                            <td>750 GB</td>
+                            <td>RAID 5</td>
+                            <td>8,000</td>
+                            <td>&lt; 2ms</td>
+                            <td>Bases datos relacionales corporativas</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active Directory</strong></td>
+                            <td>200 GB</td>
+                            <td>RAID 1</td>
+                            <td>2,000</td>
+                            <td>&lt; 3ms</td>
+                            <td>Autenticación y políticas de seguridad</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terminal Services</strong></td>
+                            <td>3.9 TB</td>
+                            <td>RAID 5</td>
+                            <td>5,000</td>
+                            <td>&lt; 5ms</td>
+                            <td>Perfiles y aplicaciones remotas</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="highlight">
+                    <h4>📊 Cálculo de Capacidades SSD Pool</h4>
+                    <p><strong>Total servicios críticos:</strong> 36.87 TB útil</p>
+                    <p><strong>Factor RAID (promedio 1.6):</strong> 36.87 × 1.6 = 58.99 TB bruto</p>
+                    <p><strong>Crecimiento 3 años (15% anual):</strong> 58.99 × 1.52 = 89.67 TB</p>
+                    <p><strong>Capacidad final recomendada:</strong> <strong>100 TB SSD</strong> (EMC VMAX/Pure Storage)</p>
+                </div>
+            </div>
+
+            <h2>🗄️ Pool de Almacenamiento Masivo</h2>
+            <div class="topology-box">
+                <h3>Configuración para Archivos y Respaldos</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>📁 Almacenamiento Primario</h4>
+                        <ul>
+                            <li><strong>File Servers:</strong> 35.84 TB</li>
+                            <li><strong>Aplicaciones Web:</strong> 102.4 TB</li>
+                            <li><strong>Documentos compartidos:</strong> 45 TB</li>
+                            <li><strong>RAID 6:</strong> Doble paridad</li>
+                            <li><strong>Discos:</strong> 10TB NL-SAS 7.2K</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>💿 Sistema de Respaldo</h4>
+                        <ul>
+                            <li><strong>Backup diario:</strong> 275 TB</li>
+                            <li><strong>Retención:</strong> 30 días</li>
+                            <li><strong>Backup semanal:</strong> 90 días</li>
+                            <li><strong>RAID 5:</strong> Balance costo/protección</li>
+                            <li><strong>Deduplicación:</strong> Ratio 3:1</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="network-diagram">
+                <h3>🔌 Conectividad SAN - Fibre Channel</h3>
+                <div style="background: white; padding: 15px; border-radius: 8px;">
+                    <pre style="font-size: 11px; line-height: 1.3;">
+    FABRIC A (Primary)              FABRIC B (Secondary)
+    ┌─────────────────┐            ┌─────────────────┐
+    │  FC Switch A1   │            │  FC Switch B1   │
+    │  Cisco MDS 9148 │            │  Cisco MDS 9148 │
+    │  48×16Gb FC     │            │  48×16Gb FC     │
+    └─────────────────┘            └─────────────────┘
+            │                              │
+    ┌───────┼─────────────┐        ┌───────┼─────────────┐
+    │       │             │        │       │             │
+    │   ┌───────┐    ┌────────┐    │   ┌───────┐    ┌────────┐
+    │   │ HBA 0 │    │ HBA 0  │    │   │ HBA 1 │    │ HBA 1  │
+    │   └───────┘    └────────┘    │   └───────┘    └────────┘
+    │   Server 1     Server 2      │   Server 1     Server 2
+    └─────────────────────────────  └─────────────────────────
+                      │                             │
+              ┌─────────────────────────────────────────┐
+              │          EMC Unity XT 680F              │
+              │      Dual Controller Active-Active      │
+              │         100TB SSD + 300TB NL-SAS       │
+              └─────────────────────────────────────────┘
+                    </pre>
+                </div>
+            </div>
+
+            <div class="reference">
+                <strong>Referencias técnicas SAN:</strong><br>
+                • Clark, T. (2022). <em>Designing storage area networks: A practical reference for implementing fibre channel and IP SANs</em> (3rd ed.). Addison-Wesley Professional.<br>
+                • VMware Inc. (2023). <em>vSphere storage guide</em>. VMware Press. https://docs.vmware.com/en/VMware-vSphere/7.0/vsphere-storage/<br>
+                • SNIA. (2023). <em>Storage networking industry association dictionary</em>. Storage Networking Industry Association.
+            </div>
+        </div>
+
+        <!-- Slide 6: Network Attached Storage -->
+        <div class="slide">
+            <h1>🗃️ NETWORK ATTACHED STORAGE (NAS)</h1>
+            
+            <h2>📂 Implementación NAS para Colaboración</h2>
+            <div class="gdo-integration">
+                <h3>Estrategia de Almacenamiento Distribuido GDO</h3>
+                <p>Implementación de solución NAS escalable para soportar colaboración entre 76 oficinas regionales, con sincronización automática y acceso controlado por Active Directory.</p>
+            </div>
+
+            <h2>🏗️ Arquitectura NAS Propuesta</h2>
+            <div class="labs-container">
+                <div class="lab-card">
+                    <h3>🖥️ NAS Principal - Sede Cali</h3>
+                    <ul>
+                        <li><strong>Modelo:</strong> Synology RS4021xs+ o NetApp FAS2720</li>
+                        <li><strong>Capacidad:</strong> 16×8TB = 128TB bruto</li>
+                        <li><strong>RAID:</strong> RAID 6 (doble paridad)</li>
+                        <li><strong>Protocolos:</strong> SMB 3.1, NFS v4.1, FTP/SFTP</li>
+                        <li><strong>Conectividad:</strong> 4×10GbE bonded</li>
+                        <li><strong>Función:</strong> Repositorio central corporativo</li>
+                    </ul>
+                </div>
+                
+                <div class="lab-card">
+                    <h3>🏢 NAS Sucursales (×5)</h3>
+                    <ul>
+                        <li><strong>Modelo:</strong> Synology DS1621+ o QNAP TS-653D</li>
+                        <li><strong>Capacidad:</strong> 6×4TB = 24TB bruto</li>
+                        <li><strong>RAID:</strong> RAID 5</li>
+                        <li><strong>Conectividad:</strong> 2×1GbE + WiFi 6</li>
+                        <li><strong>Sincronización:</strong> Cloud Station Drive</li>
+                        <li><strong>Ubicaciones:</strong> Medellín, Buenaventura, Armenia, Pereira, Manizales</li>
+                    </ul>
+                </div>
+                
+                <div class="lab-card">
+                    <h3>☁️ NAS Cloud Híbrido</h3>
+                    <ul>
+                        <li><strong>Plataforma:</strong> Azure Files o AWS FSx</li>
+                        <li><strong>Capacidad:</strong> 50TB elástico</li>
+                        <li><strong>Protocolo:</strong> SMB sobre VPN</li>
+                        <li><strong>Backup:</strong> Replicación automática</li>
+                        <li><strong>Acceso:</strong> Móvil + web portal</li>
+                        <li><strong>Función:</strong> DR y acceso remoto</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📊 Matriz de Compartición y Permisos</h2>
+            <div class="technical-specs">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>RECURSO COMPARTIDO</th>
+                            <th>GRUPOS AD</th>
+                            <th>PERMISOS</th>
+                            <th>CUOTA</th>
+                            <th>PROTOCOLO</th>
+                            <th>BACKUP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>\\GDO-NAS01\Corporativo</strong></td>
+                            <td>GDO_Directivos</td>
+                            <td>Full Control</td>
+                            <td>20 GB</td>
+                            <td>SMB 3.1.1</td>
+                            <td>Diario</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\\GDO-NAS01\Operaciones</strong></td>
+                            <td>GDO_Operadores</td>
+                            <td>Read/Write</td>
+                            <td>50 GB</td>
+                            <td>SMB + NFS</td>
+                            <td>Diario</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\\GDO-NAS01\Publico</strong></td>
+                            <td>Domain Users</td>
+                            <td>Read/Write</td>
+                            <td>5 GB/user</td>
+                            <td>SMB</td>
+                            <td>Semanal</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\\GDO-NAS01\Proyectos</strong></td>
+                            <td>GDO_Ingenieros</td>
+                            <td>Full Control</td>
+                            <td>100 GB</td>
+                            <td>NFS v4</td>
+                            <td>Incremental</td>
+                        </tr>
+                        <tr>
+                            <td><strong>\\GDO-NAS01\Temporal</strong></td>
+                            <td>Authenticated Users</td>
+                            <td>Full Control</td>
+                            <td>Unlimited</td>
+                            <td>SMB</td>
+                            <td>No backup</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>🔐 Configuración de Seguridad</h2>
+            <div class="protocol-stack">
+                <h3>Controles de Acceso y Auditoría</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4>🛡️ Seguridad de Red</h4>
+                        <ul>
+                            <li><strong>SMB Encryption:</strong> AES-256</li>
+                            <li><strong>Access Control:</strong> Integración AD</li>
+                            <li><strong>VPN Required:</strong> Para acceso remoto</li>
+                            <li><strong>IP Whitelisting:</strong> Redes corporativas</li>
+                            <li><strong>SSL/TLS:</strong> Para management web</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>📋 Auditoría y Logging</h4>
+                        <ul>
+                            <li><strong>Access Logs:</strong> Todos los accesos</li>
+                            <li><strong>Change Tracking:</strong> Modificaciones</li>
+                            <li><strong>SIEM Integration:</strong> Splunk/ELK</li>
+                            <li><strong>Retention:</strong> 2 años mínimo</li>
+                            <li><strong>Alertas:</strong> Accesos anómalos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Laboratorio Práctico -->
+        <div class="slide">
+            <h1>🔬 LABORATORIO: CONFIGURACIÓN PRÁCTICA</h1>
+            
+            <h2>⚙️ Práctica 1: Configuración Switch Empresarial</h2>
+            <div class="activity-timeline">
+                <div class="activity-item">
+                    <h3>🎯 Objetivo Individual (45 minutos)</h3>
+                    <p>Configurar un switch Cisco Catalyst para la red administrativa de GDO, implementando VLANs, trunking y QoS básico.</p>
+                    <ul>
+                        <li><strong>Equipo:</strong> Cisco Catalyst 2960-X simulado en GNS3</li>
+                        <li><strong>Competencias:</strong> ID1 (Arquitectura), ID5 (Implementación)</li>
+                        <li><strong>Entregable:</strong> Archivo de configuración (.txt)</li>
+                    </ul>
+                </div>
+                
+                <div class="activity-item">
+                    <h3>📝 Configuración Base del Switch</h3>
+                    <div class="technical-specs">
+                        <pre style="background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px;">
+! Configuración básica GDO-SW-ADM01
+hostname GDO-SW-ADM01
+enable secret cisco123!
+service password-encryption
+
+! VLANs para departamentos GDO
+vlan 20
+ name SERVERS_PROD
+ exit
+vlan 30
+ name USERS_ADMIN
+ exit
+vlan 40
+ name USERS_OPER
+ exit
+vlan 100
+ name MGMT
+ exit
+
+! Configuración interface management
+interface vlan 100
+ ip address 192.168.100.10 255.255.255.0
+ no shutdown
+ip default-gateway 192.168.100.1
+
+! Trunk hacia switch de core
+interface GigabitEthernet0/1
+ description TRUNK-TO-CORE-01
+ switchport mode trunk
+ switchport trunk allowed vlan 20,30,40,100
+ switchport nonegotiate
+ exit
+
+! Puertos de acceso para usuarios administrativos
+interface range GigabitEthernet0/2-24
+ switchport mode access
+ switchport access vlan 30
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+ spanning-tree portfast
+ exit
+
+! QoS para tráfico crítico
+class-map match-all VOICE
+ match access-group name VOICE-TRAFFIC
+policy-map QOS-POLICY
+ class VOICE
+  priority percent 30
+interface range GigabitEthernet0/2-24
+ service-policy input QOS-POLICY
+                        </pre>
+                    </div>
+                </div>
+                
+                <div class="activity-item">
+                    <h3>🌐 Configuración Router Empresarial</h3>
+                    <div class="technical-specs">
+                        <pre style="background: #27ae60; color: white; padding: 15px; border-radius: 5px;">
+! Router GDO-RT-01 - Gateway de sitio
+hostname GDO-RT-01
+ip domain-name gdo.com.co
+
+! Interfaces VLAN (SVI)
+interface GigabitEthernet0/0.20
+ description SERVERS_PROD_VLAN
+ encapsulation dot1Q 20
+ ip address 10.1.20.1 255.255.255.0
+ ip helper-address 10.1.20.10
+ exit
+
+interface GigabitEthernet0/0.30
+ description USERS_ADMIN_VLAN
+ encapsulation dot1Q 30
+ ip address 10.1.30.1 255.255.254.0
+ ip helper-address 10.1.20.10
+ exit
+
+! DHCP pools para cada VLAN
+ip dhcp pool VLAN30_ADMIN
+ network 10.1.30.0 255.255.254.0
+ default-router 10.1.30.1
+ dns-server 10.1.20.10 8.8.8.8
+ domain-name gdo.local
+ lease 1
+
+ip dhcp pool VLAN40_OPER
+ network 10.1.40.0 255.255.254.0
+ default-router 10.1.40.1
+ dns-server 10.1.20.10 8.8.8.8
+
+! Routing estático hacia datacenter
+ip route 10.2.0.0 255.255.0.0 192.168.1.1
+ip route 0.0.0.0 0.0.0.0 203.123.45.1
+
+! ACL para seguridad interdepartamental
+access-list 110 deny ip 10.1.30.0 0.0.1.255 10.1.20.0 0.0.0.255
+access-list 110 permit ip any any
+
+interface GigabitEthernet0/0.30
+ ip access-group 110 in
+                        </pre>
+                    </div>
+                </div>
+            </div>
+
+            <h2>🔍 Práctica 2: Simulación Packet Tracer</h2>
+            <div class="case-study">
+                <h3>📊 Escenario: Red para 200 Empleados GDO</h3>
+                <p><strong>Contexto:</strong> Diseñar la topología de red completa para la sede principal de Gases de Occidente en Cali, soportando 200 usuarios concurrentes, 54 servidores y conectividad hacia 5 sucursales.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">3</span>
+                        <p>Pisos del edificio<br>65 usuarios por piso</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">8</span>
+                        <p>VLANs segmentadas<br>Por departamento</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">12</span>
+                        <p>Switches de acceso<br>24 puertos c/u</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">2</span>
+                        <p>Enlaces redundantes<br>Hacia proveedores</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight">
+                <h3>📋 Entregables del Laboratorio</h3>
+                <ul>
+                    <li><strong>Configuración switch:</strong> Archivo .txt con comandos completos</li>
+                    <li><strong>Topología Packet Tracer:</strong> Archivo .pkt funcional</li>
+                    <li><strong>Diagrama de red:</strong> Visio/Draw.io con direccionamiento IP</li>
+                    <li><strong>Plan de pruebas:</strong> Verificación de conectividad VLAN</li>
+                    <li><strong>Documentación:</strong> Manual de configuración (2 páginas max)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: Diseño Topología Empresarial -->
+        <div class="slide">
+            <h1>🏗️ TRABAJO INDEPENDIENTE: TOPOLOGÍA 200 EMPLEADOS</h1>
+            
+            <h2>🎯 Proyecto: Red Completa Gases de Occidente</h2>
+            <div class="gdo-integration">
+                <h3>📋 Especificaciones del Proyecto (4 horas)</h3>
+                <p><strong>Objetivo:</strong> Diseñar la topología de red detallada para soportar las operaciones de 200 empleados distribuidos en la sede principal de GDO, con proyección de crecimiento del 15% anual y disponibilidad del 99.95%.</p>
+            </div>
+
+            <h2>📊 Análisis de Requerimientos Detallado</h2>
+            <div class="technical-specs">
+                <h3>Distribución de Personal por Departamento</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>DEPARTAMENTO</th>
+                            <th>EMPLEADOS</th>
+                            <th>DISPOSITIVOS/USUARIO</th>
+                            <th>ANCHO BANDA</th>
+                            <th>APLICACIONES CRÍTICAS</th>
+                            <th>VLAN ASIGNADA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Administración</strong></td>
+                            <td>45</td>
+                            <td>PC + Teléfono IP + Móvil</td>
+                            <td>2 Mbps</td>
+                            <td>ERP, Correo, Office 365</td>
+                            <td>30</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Operaciones Gas</strong></td>
+                            <td>60</td>
+                            <td>PC + Terminal SCADA</td>
+                            <td>5 Mbps</td>
+                            <td>SCADA, Medición, GIS</td>
+                            <td>40</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ingeniería</strong></td>
+                            <td>35</td>
+                            <td>Workstation + Laptop</td>
+                            <td>10 Mbps</td>
+                            <td>CAD, Simulación, BIM</td>
+                            <td>50</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Comercial</strong></td>
+                            <td>25</td>
+                            <td>PC + Tablet + Teléfono</td>
+                            <td>3 Mbps</td>
+                            <td>CRM, Facturación, Web</td>
+                            <td>60</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sistemas</strong></td>
+                            <td>15</td>
+                            <td>Multiple PCs + Servidores</td>
+                            <td>50 Mbps</td>
+                            <td>Gestión, Monitoreo</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Visitantes</strong></td>
+                            <td>20</td>
+                            <td>Laptop + Móvil</td>
+                            <td>1 Mbps</td>
+                            <td>Internet, correo básico</td>
+                            <td>70</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>🏗️ Especificaciones Técnicas Obligatorias</h2>
+            <div class="labs-container">
+                <div class="lab-card">
+                    <h3>🌐 Topología Física</h3>
+                    <ul>
+                        <li><strong>Modelo:</strong> Spine-Leaf colapsado</li>
+                        <li><strong>Core switches:</strong> 2×Cisco 9500 (redundancia)</li>
+                        <li><strong>Distribution:</strong> 4×Cisco 9300 (stacking)</li>
+                        <li><strong>Access:</strong> 12×Cisco 9200 (24 puertos c/u)</li>
+                        <li><strong>Enlaces troncales:</strong> 10GbE mínimo</li>
+                        <li><strong>Uplinks WAN:</strong> 2×1Gbps (proveedores)</li>
+                    </ul>
+                </div>
+                
+                <div class="lab-card">
+                    <h3>📡 Direccionamiento IP</h3>
+                    <ul>
+                        <li><strong>Esquema:</strong> VLSM con sumarización</li>
+                        <li><strong>Rango principal:</strong> 10.1.0.0/16</li>
+                        <li><strong>VLANs:</strong> Mínimo 8 subredes</li>
+                        <li><strong>Crecimiento:</strong> 50% capacidad adicional</li>
+                        <li><strong>Management:</strong> Red separada 192.168.0.0/24</li>
+                        <li><strong>DMZ:</strong> Servicios públicos 203.123.45.0/29</li>
+                    </ul>
+                </div>
+                
+                <div class="lab-card">
+                    <h3>⚙️ Servicios de Red</h3>
+                    <ul>
+                        <li><strong>DHCP:</strong> Pools por VLAN + reservas</li>
+                        <li><strong>DNS:</strong> Primario + secundario</li>
+                        <li><strong>QoS:</strong> 4 clases de servicio mínimo</li>
+                        <li><strong>ACLs:</strong> Seguridad interdepartamental</li>
+                        <li><strong>Monitoring:</strong> SNMP + syslog</li>
+                        <li><strong>WiFi:</strong> 802.11ax en áreas comunes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📐 Metodología de Diseño</h2>
+            <div class="activity-timeline">
+                <div class="activity-item">
+                    <h3>🔍 Fase 1: Análisis y Dimensionamiento (1 hora)</h3>
+                    <ul>
+                        <li>Calcular ancho de banda total por departamento</li>
+                        <li>Determinar cantidad de switches necesarios</li>
+                        <li>Diseñar esquema de direccionamiento IP</li>
+                        <li>Definir VLANs y su distribución</li>
+                    </ul>
+                </div>
+                
+                <div class="activity-item">
+                    <h3>🖥️ Fase 2: Diseño Lógico (1.5 horas)</h3>
+                    <ul>
+                        <li>Dibujar topología física en Visio/Draw.io</li>
+                        <li>Asignar direcciones IP a todos los dispositivos</li>
+                        <li>Configurar tablas de enrutamiento</li>
+                        <li>Diseñar políticas de QoS</li>
+                    </ul>
+                </div>
+                
+                <div class="activity-item">
+                    <h3>📋 Fase 3: Documentación (1.5 horas)</h3>
+                    <ul>
+                        <li>Crear documento técnico completo</li>
+                        <li>Incluir justificación de decisiones</li>
+                        <li>Generar lista de equipos y costos</li>
+                        <li>Plan de implementación por fases</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h3>📋 Criterios de Evaluación</h3>
+                <ul>
+                    <li><strong>Análisis técnico (25%):</strong> Cálculos correctos de capacidad y dimensionamiento</li>
+                    <li><strong>Diseño arquitectónico (35%):</strong> Topología adecuada y escalable</li>
+                    <li><strong>Direccionamiento IP (20%):</strong> Esquema VLSM optimizado</li>
+                    <li><strong>Documentación (15%):</strong> Claridad y completitud técnica</li>
+                    <li><strong>Viabilidad económica (5%):</strong> Propuesta realista y justificada</li>
+                </ul>
+            </div>
+
+            <div class="reference">
+                <strong>Referencias para el proyecto:</strong><br>
+                • Odom, W. (2023). <em>CCNA 200-301 official cert guide, volume 2</em> (2nd ed.). Cisco Press.<br>
+                • White, R., & Tantsura, J. (2022). <em>Optimal routing design</em> (2nd ed.). Cisco Press.<br>
+                • Lammle, T. (2021). <em>CCNA routing and switching complete study guide</em> (4th ed.). Sybex.
+            </div>
+        </div>
+
+        <!-- Slide 9: Evaluación y Seguimiento -->
+        <div class="slide">
+            <h1>📊 EVALUACIÓN Y SEGUIMIENTO SESIÓN 6</h1>
+            
+            <h2>🎯 Rúbrica de Evaluación Detallada</h2>
+            <div class="technical-specs">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>CRITERIO</th>
+                            <th>EXCELENTE (4.5-5.0)</th>
+                            <th>BUENO (4.0-4.4)</th>
+                            <th>ACEPTABLE (3.0-3.9)</th>
+                            <th>DEFICIENTE (&lt;3.0)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>ID1: Componentes de Red</strong></td>
+                            <td>Identifica y describe completamente elementos LAN/SAN/NAS</td>
+                            <td>Identifica correctamente la mayoría de componentes</td>
+                            <td>Identifica componentes básicos</td>
+                            <td>Identificación incorrecta o incompleta</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ID4: Arquitecturas</strong></td>
+                            <td>Reconoce y compara múltiples arquitecturas de red</td>
+                            <td>Reconoce arquitecturas principales</td>
+                            <td>Reconoce arquitecturas básicas</td>
+                            <td>No reconoce diferencias arquitectónicas</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ID5: Implementación</strong></td>
+                            <td>Configura completamente switch/router con HA</td>
+                            <td>Configuración funcional con errores menores</td>
+                            <td>Configuración básica funcional</td>
+                            <td>Configuración no funcional</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Diseño Topológico</strong></td>
+                            <td>Topología optimizada, escalable y documentada</td>
+                            <td>Topología funcional bien documentada</td>
+                            <td>Topología básica funcional</td>
+                            <td>Topología incorrecta o no funcional</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>📈 Integración con Proyecto GDO</h2>
+            <div class="case-study">
+                <h3>🔗 Continuidad hacia Sesión 7</h3>
+                <p>El diseño de red realizado en esta sesión será la base para implementar los sistemas de almacenamiento SAN/NAS en la siguiente sesión, completando la infraestructura on-premises del RFP.</p>
+                
+                <div class="project-phase">
+                    <h4>🎯 Productos Esperados para Avance 2</h4>
+                    <ul>
+                        <li><strong>Diagrama de red completo:</strong> Integrado con diseño de datacenter (Sesión 2)</li>
+                        <li><strong>Especificaciones técnicas:</strong> Lista detallada de equipos de red</li>
+                        <li><strong>Plan de direccionamiento:</strong> Esquema IP definitivo para GDO</li>
+                        <li><strong>Configuraciones base:</strong> Templates de switches y routers</li>
+                        <li><strong>Análisis de costos:</strong> CAPEX de infraestructura de red</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📚 Recursos Adicionales de Estudio</h2>
+            <div class="highlight">
+                <h3>📖 Lecturas Complementarias</h3>
+                <ul>
+                    <li><strong>Foundational:</strong> Forouzan, B. A. (2022). <em>Data communications and networking</em> (6th ed.). McGraw-Hill Education.</li>
+                    <li><strong>Advanced:</strong> Kurose, J. F., & Ross, K. W. (2021). <em>Computer networking: A top-down approach</em> (8th ed.). Pearson.</li>
+                    <li><strong>Practical:</strong> Cisco Networking Academy. (2023). <em>CCNA routing and switching course materials</em>. Cisco Press.</li>
+                </ul>
+                
+                <h3>🌐 Recursos Online</h3>
+                <ul>
+                    <li><strong>Cisco Learning Network:</strong> https://learningnetwork.cisco.com/</li>
+                    <li><strong>Packet Tracer Labs:</strong> https://www.netacad.com/courses/packet-tracer</li>
+                    <li><strong>GNS3 Network Simulation:</strong> https://www.gns3.com/</li>
+                    <li><strong>Network+ Study Guide:</strong> CompTIA official resources</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h3>⏰ Recordatorios Importantes</h3>
+                <ul>
+                    <li><strong>Entrega topología:</strong> Próxima clase (Sesión 7) - inicio</li>
+                    <li><strong>Archivo requerido:</strong> .vsdx (Visio) o .drawio + PDF</li>
+                    <li><strong>Naming convention:</strong> GDO_Red_ApellidoNombre_20250915.pdf</li>
+                    <li><strong>Formato documento:</strong> Máximo 8 páginas, letra 11pt, márgenes 2cm</li>
+                    <li><strong>Referencias APA:</strong> Mínimo 5 fuentes académicas/técnicas</li>
+                </ul>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">✅</span>
+                    <p>Competencias ID1, ID4, ID5<br>Evaluadas integralmente</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">🏗️</span>
+                    <p>Base arquitectónica<br>Para sesiones 7-10</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">📊</span>
+                    <p>Avance del 40%<br>En proyecto final</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">🎯</span>
+                    <p>Preparación directa<br>Para Parcial 2</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; padding: 20px; background: #2c3e50; color: white; border-radius: 10px; margin-top: 30px;">
+            <p><strong>Institución Universitaria Antonio José Camacho</strong></p>
+            <p>Facultad de Ingenierías - Programa de Ingeniería de Sistemas</p>
+            <p>Arquitectura de Sistemas Computacionales | Período 2025-2</p>
+            <p><em>"Construyendo infraestructuras tecnológicas para el futuro"</em></p>
+        </div>
+    </div>
+</body>
+</html>

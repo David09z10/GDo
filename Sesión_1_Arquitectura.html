@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 1 - Arquitectura de Sistemas Computacionales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            overflow: hidden;
+        }
+
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            display: none;
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            text-align: center;
+            border-bottom: 3px solid #2a5298;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #2a5298;
+            border-left: 5px solid #1e3c72;
+            padding-left: 15px;
+        }
+
+        .slide h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #1e3c72;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .slide ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8e6cf 0%, #dcedc1 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2a5298;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+        }
+
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .objective-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #2a5298;
+        }
+
+        .case-study {
+            background: linear-gradient(135deg, #e0c3fc 0%, #9bb5ff 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #1e3c72;
+        }
+
+        .activity-box {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .university-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 10px;
+            margin: -40px -40px 30px -40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slideshow-container">
+        <!-- Slide 1: Título -->
+        <div class="slide active">
+            <div class="university-header">
+                <h3>FACULTAD DE INGENIERÍAS - INGENIERÍA DE SISTEMAS</h3>
+                <h4>Sexto Semestre</h4>
+            </div>
+            <h1>ARQUITECTURA DE SISTEMAS COMPUTACIONALES</h1>
+            <div style="text-align: center; margin: 40px 0;">
+                <h2 style="border: none; color: #1e3c72;">Sesión 1</h2>
+                <h3 style="color: #2a5298;">Fundamentos y Contexto Empresarial</h3>
+                <h3 style="color: #666;">On-Premises vs Cloud Computing</h3>
+            </div>
+            <div class="highlight">
+                <h3>Información del Curso</h3>
+                <p><strong>Modalidad:</strong> Presencial | <strong>Créditos:</strong> 4 | <strong>Semestre:</strong> 2025-2</p>
+                <p><strong>Competencia:</strong> Implementa la arquitectura adecuada para obtener información que mejore los procesos organizacionales y la toma de decisiones.</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Objetivos del Curso -->
+        <div class="slide">
+            <h1>OBJETIVOS DE APRENDIZAJE</h1>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>📊 Objetivo General</h3>
+                    <p>Diseñar, implementar y probar modelos arquitectónicos de almacenamiento para grandes cantidades de información en entornos on-premises y cloud.</p>
+                </div>
+                <div class="objective-card">
+                    <h3>🎯 Competencias Específicas</h3>
+                    <ul>
+                        <li>Describir elementos de arquitecturas de datos</li>
+                        <li>Planear etapas de construcción arquitectónica</li>
+                        <li>Aplicar estándares de calidad</li>
+                        <li>Reconocer tipos de arquitecturas en la nube</li>
+                    </ul>
+                </div>
+                <div class="objective-card">
+                    <h3>🏗️ Resultados Esperados</h3>
+                    <ul>
+                        <li>Arquitecturas escalables y robustas</li>
+                        <li>Integración on-premises y cloud</li>
+                        <li>Documentación técnica profesional</li>
+                        <li>Análisis crítico de soluciones</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Contexto Actual -->
+        <div class="slide">
+            <h1>CONTEXTO TECNOLÓGICO ACTUAL</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">2.5</span>
+                    <p>Quintillones de bytes de datos generados diariamente</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">94%</span>
+                    <p>De empresas utilizan servicios en la nube</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">68%</span>
+                    <p>Mantienen infraestructura híbrida</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">$482B</span>
+                    <p>Mercado global de cloud computing 2022</p>
+                </div>
+            </div>
+            <div class="highlight">
+                <h3>🇨🇴 Panorama Colombiano</h3>
+                <ul>
+                    <li><strong>Transformación Digital:</strong> 85% de las empresas medianas han iniciado procesos de modernización</li>
+                    <li><strong>Adopción Cloud:</strong> 45% utilizan servicios cloud públicos, 67% mantienen infraestructura on-premises</li>
+                    <li><strong>Sectores Líderes:</strong> Banca, retail, manufactura y gobierno</li>
+                    <li><strong>Desafíos:</strong> Regulación de datos, conectividad y capacitación técnica</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: Definiciones Fundamentales -->
+        <div class="slide">
+            <h1>CONCEPTOS FUNDAMENTALES</h1>
+            <h2>🏢 Arquitectura On-Premises</h2>
+            <div class="highlight">
+                <p><strong>Definición:</strong> Infraestructura de TI ubicada físicamente en las instalaciones de la organización, bajo su completo control y gestión.</p>
+                <h3>Características:</h3>
+                <ul>
+                    <li>Control total sobre hardware y software</li>
+                    <li>Gestión directa de seguridad y cumplimiento</li>
+                    <li>Inversión inicial alta en CAPEX</li>
+                    <li>Mantenimiento y actualización interna</li>
+                </ul>
+            </div>
+            
+            <h2>☁️ Arquitectura Cloud</h2>
+            <div class="highlight">
+                <p><strong>Definición:</strong> Servicios de computación entregados a través de internet por proveedores especializados.</p>
+                <h3>Modelos de Servicio:</h3>
+                <ul>
+                    <li><strong>IaaS:</strong> Infraestructura como Servicio</li>
+                    <li><strong>PaaS:</strong> Plataforma como Servicio</li>
+                    <li><strong>SaaS:</strong> Software como Servicio</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: Comparación On-Premises vs Cloud -->
+        <div class="slide">
+            <h1>COMPARACIÓN: ON-PREMISES VS CLOUD</h1>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>ASPECTO</th>
+                        <th>ON-PREMISES</th>
+                        <th>CLOUD</th>
+                        <th>HÍBRIDO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Control</strong></td>
+                        <td>Total</td>
+                        <td>Limitado</td>
+                        <td>Balanceado</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Costos Iniciales</strong></td>
+                        <td>Muy Alto</td>
+                        <td>Bajo</td>
+                        <td>Medio</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Escalabilidad</strong></td>
+                        <td>Limitada</td>
+                        <td>Alta</td>
+                        <td>Flexible</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mantenimiento</strong></td>
+                        <td>Interno</td>
+                        <td>Proveedor</td>
+                        <td>Compartido</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Seguridad</strong></td>
+                        <td>Control directo</td>
+                        <td>Responsabilidad compartida</td>
+                        <td>Modelo mixto</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Compliance</strong></td>
+                        <td>Directo</td>
+                        <td>Depende del proveedor</td>
+                        <td>Personalizable</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 6: Casos de Estudio Colombianos -->
+        <div class="slide">
+            <h1>CASOS DE ESTUDIO - COLOMBIA</h1>
+            <div class="case-study">
+                <h3>🏦 Caso 1: Banco de Bogotá</h3>
+                <p><strong>Estrategia:</strong> Arquitectura híbrida con core bancario on-premises y servicios digitales en cloud</p>
+                <ul>
+                    <li><strong>On-Premises:</strong> Transacciones críticas, datos sensibles</li>
+                    <li><strong>Cloud:</strong> Aplicaciones móviles, analítica, CRM</li>
+                    <li><strong>Resultado:</strong> 40% reducción en costos operativos, 60% mejora en time-to-market</li>
+                </ul>
+            </div>
+
+            <div class="case-study">
+                <h3>🛒 Caso 2: Grupo Éxito</h3>
+                <p><strong>Estrategia:</strong> Migración progresiva a cloud con mantenimiento de sistemas legacy</p>
+                <ul>
+                    <li><strong>On-Premises:</strong> ERP, sistemas de inventario críticos</li>
+                    <li><strong>Cloud:</strong> E-commerce, marketing digital, BI</li>
+                    <li><strong>Resultado:</strong> Escalabilidad para Black Friday, 25% reducción en costos de TI</li>
+                </ul>
+            </div>
+
+            <div class="case-study">
+                <h3>🏭 Caso 3: Cementos Argos</h3>
+                <p><strong>Estrategia:</strong> Mantenimiento on-premises con cloud para expansión internacional</p>
+                <ul>
+                    <li><strong>On-Premises:</strong> Sistemas de producción, control industrial</li>
+                    <li><strong>Cloud:</strong> Oficinas internacionales, colaboración global</li>
+                    <li><strong>Resultado:</strong> Expansión eficiente, 30% mejora en colaboración</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 7: Factores de Decisión -->
+        <div class="slide">
+            <h1>FACTORES CLAVE DE DECISIÓN</h1>
+            <h2>📊 Matriz de Evaluación</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight">
+                    <h3>🔒 Favorece On-Premises</h3>
+                    <ul>
+                        <li>Datos altamente sensibles</li>
+                        <li>Regulaciones estrictas</li>
+                        <li>Sistemas legacy críticos</li>
+                        <li>Control total requerido</li>
+                        <li>Baja latencia crítica</li>
+                        <li>Conectividad limitada</li>
+                    </ul>
+                </div>
+                
+                <div class="highlight">
+                    <h3>☁️ Favorece Cloud</h3>
+                    <ul>
+                        <li>Escalabilidad variable</li>
+                        <li>Reducción de CAPEX</li>
+                        <li>Acceso global requerido</li>
+                        <li>Innovación rápida</li>
+                        <li>Equipo técnico limitado</li>
+                        <li>Disaster recovery</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>⚖️ Modelo de Decisión</h2>
+            <p><strong>Fórmula de Evaluación:</strong></p>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; font-family: monospace; text-align: center; margin: 15px 0;">
+                Score = (Seguridad × 0.3) + (Costo × 0.25) + (Escalabilidad × 0.2) + (Control × 0.15) + (Innovación × 0.1)
+            </div>
+        </div>
+
+        <!-- Slide 8: Tendencias Actuales -->
+        <div class="slide">
+            <h1>TENDENCIAS Y FUTURO</h1>
+            
+            <h2>🚀 Tendencias Tecnológicas 2025</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">Edge</span>
+                    <p>Computing acerca procesamiento a usuarios finales</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">Multi</span>
+                    <p>Cloud como estrategia anti vendor lock-in</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">Green</span>
+                    <p>IT enfocado en sostenibilidad ambiental</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">AI</span>
+                    <p>Integration en infraestructura autogestionada</p>
+                </div>
+            </div>
+
+            <h2>📈 Proyecciones Colombia</h2>
+            <div class="highlight">
+                <ul>
+                    <li><strong>2025:</strong> 80% de empresas grandes tendrán estrategia híbrida</li>
+                    <li><strong>2026:</strong> Edge computing en 60% de manufacturas</li>
+                    <li><strong>2027:</strong> Regulación específica para datos en cloud</li>
+                    <li><strong>2028:</strong> 50% reducción en costos de infraestructura</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: Actividades de la Sesión -->
+        <div class="slide">
+            <h1>ACTIVIDADES - SESIÓN 1</h1>
+            
+            <div class="activity-box">
+                <h2>🎯 TALLER DIAGNÓSTICO</h2>
+                <p><strong>Evaluación de Infraestructura Empresarial</strong></p>
+            </div>
+
+            <h2>📋 Instrucciones</h2>
+            <div class="highlight">
+                <ol>
+                    <li><strong>Selección de Empresa:</strong> Elegir una empresa colombiana mediana-grande (puede ser donde trabajan o una conocida)</li>
+                    <li><strong>Investigación Inicial:</strong> 30 minutos de investigación sobre su infraestructura actual</li>
+                    <li><strong>Diagnóstico:</strong> Completar matriz de evaluación proporcionada</li>
+                    <li><strong>Recomendación:</strong> Proponer estrategia on-premises, cloud o híbrida</li>
+                    <li><strong>Presentación:</strong> 5 minutos por estudiante para compartir hallazgos</li>
+                </ol>
+            </div>
+
+            <h2>📊 Matriz de Evaluación</h2>
+            <p><strong>Criterios a evaluar (Escala 1-5):</strong></p>
+            <ul>
+                <li>Nivel de digitalización actual</li>
+                <li>Criticidad de los datos</li>
+                <li>Requisitos de compliance</li>
+                <li>Presupuesto tecnológico</li>
+                <li>Capacidades técnicas internas</li>
+                <li>Necesidades de escalabilidad</li>
+            </ul>
+        </div>
+
+        <!-- Slide 10: Trabajo para Casa -->
+        <div class="slide">
+            <h1>TRABAJO INDEPENDIENTE</h1>
+            
+            <h2>📚 Trabajo Independiente Dirigido (TID)</h2>
+            <div class="highlight">
+                <h3>Lectura Obligatoria</h3>
+                <p><strong>Texto:</strong> "Enterprise Architecture Fundamentals" - Capítulos 1-2</p>
+                <p><strong>Actividad:</strong> Crear mapa conceptual sobre arquitectura empresarial</p>
+                <p><strong>Tiempo:</strong> 30 minutos</p>
+                <p><strong>Entrega:</strong> Subir a plataforma antes de la próxima clase</p>
+            </div>
+
+            <h2>🔍 Trabajo Independiente (TI)</h2>
+            <div class="highlight">
+                <h3>Investigación Comparativa</h3>
+                <p><strong>Tema:</strong> Análisis de 3 empresas colombianas:</p>
+                <ul>
+                    <li>1 empresa que migró completamente a cloud</li>
+                    <li>1 empresa que mantiene infraestructura on-premises</li>
+                    <li>1 empresa con arquitectura híbrida</li>
+                </ul>
+                <p><strong>Entregable:</strong> Informe de 3 páginas comparando estrategias, costos, beneficios y desafíos</p>
+                <p><strong>Tiempo:</strong> 4 horas</p>
+                <p><strong>Fecha de entrega:</strong> Próxima sesión</p>
+            </div>
+        </div>
+
+        <!-- Slide 11: Próxima Sesión -->
+        <div class="slide">
+            <h1>PRÓXIMA SESIÓN</h1>
+            
+            <div class="highlight" style="text-align: center; padding: 30px;">
+                <h2>🏗️ Sesión 2</h2>
+                <h3>Diseño de Datacenter On-Premises</h3>
+                <p><strong>Fecha:</strong> Próxima semana</p>
+            </div>
+
+            <h2>🎯 Objetivos Sesión 2</h2>
+            <ul>
+                <li>Principios de diseño de centros de datos</li>
+                <li>Cálculo de capacidades y dimensionamiento</li>
+                <li>Estándares de infraestructura física</li>
+                <li>Laboratorio práctico con software de simulación</li>
+            </ul>
+
+            <h2>📦 Materiales Necesarios</h2>
+            <ul>
+                <li>Laptop con AutoCAD o Visio instalado</li>
+                <li>Calculadora científica</li>
+                <li>Cuaderno de notas técnicas</li>
+            </ul>
+
+            <div class="activity-box">
+                <h3>¡Gracias por su Atención!</h3>
+                <p>¿Preguntas sobre la sesión de hoy?</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">11</span>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="previousSlide()">⬅️ Anterior</button>
+        <button class="btn" onclick="nextSlide()">➡️ Siguiente</button>
+        <button class="btn" onclick="toggleFullscreen()">📺 Pantalla Completa</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 3 - Arquitectura de Sistemas Computacionales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            overflow: hidden;
+        }
+
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            display: none;
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            text-align: center;
+            border-bottom: 3px solid #2a5298;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #2a5298;
+            border-left: 5px solid #1e3c72;
+            padding-left: 15px;
+        }
+
+        .slide h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #1e3c72;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .slide ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8e6cf 0%, #dcedc1 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2a5298;
+        }
+
+        .warning-box {
+            background: linear-gradient(120deg, #ffd89b 0%, #ff9a56 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: #1e3c72;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+        }
+
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .objective-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #2a5298;
+        }
+
+        .case-study {
+            background: linear-gradient(135deg, #e0c3fc 0%, #9bb5ff 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #1e3c72;
+        }
+
+        .activity-box {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .university-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 10px;
+            margin: -40px -40px 30px -40px;
+        }
+
+        .formula-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 15px 0;
+            border: 2px solid #1e3c72;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .component-card {
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+            text-align: left;
+        }
+
+        .cpu-card { border-color: #e74c3c; background: #fdf2f2; }
+        .memory-card { border-color: #3498db; background: #f2f8fd; }
+        .storage-card { border-color: #f39c12; background: #fef9f2; }
+        .network-card { border-color: #27ae60; background: #f2fdf5; }
+
+        .benchmark-table {
+            font-size: 0.9em;
+        }
+
+        .reference {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .spec-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #2a5298;
+        }
+
+        .spec-list ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .performance-chart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="slideshow-container">
+        <!-- Slide 1: Título -->
+        <div class="slide active">
+            <div class="university-header">
+                <h3>FACULTAD DE INGENIERÍAS - INGENIERÍA DE SISTEMAS</h3>
+                <h4>Sexto Semestre</h4>
+            </div>
+            <h1>ARQUITECTURA DE SISTEMAS COMPUTACIONALES</h1>
+            <div style="text-align: center; margin: 40px 0;">
+                <h2 style="border: none; color: #1e3c72;">Sesión 3</h2>
+                <h3 style="color: #2a5298;">Arquitectura de Servidores Físicos</h3>
+                <h3 style="color: #666;">CPU, Memoria, Almacenamiento y Configuración</h3>
+            </div>
+            <div class="highlight">
+                <h3>Objetivos de la Sesión</h3>
+                <ul>
+                    <li><strong>Analizar:</strong> Componentes principales de servidores empresariales</li>
+                    <li><strong>Dimensionar:</strong> Recursos de CPU, memoria y almacenamiento</li>
+                    <li><strong>Configurar:</strong> Servidores según especificaciones empresariales</li>
+                    <li><strong>Aplicar:</strong> Conocimientos al caso GASES DE OCCIDENTE</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Hennessy, J. L., & Patterson, D. A. (2019). <em>Computer architecture: A quantitative approach</em> (6th ed.). Morgan Kaufmann.
+            </div>
+        </div>
+
+        <!-- Slide 2: Componentes de Servidor Empresarial -->
+        <div class="slide">
+            <h1>COMPONENTES DE SERVIDOR EMPRESARIAL</h1>
+            <h2>🖥️ Arquitectura General</h2>
+            <div class="highlight">
+                <p><strong>Servidor Empresarial:</strong> Sistema computacional diseñado para manejar cargas de trabajo críticas con alta disponibilidad, escalabilidad y rendimiento optimizado (Stallings, 2021).</p>
+            </div>
+
+            <div class="component-grid">
+                <div class="component-card cpu-card">
+                    <h3>🔥 Procesamiento (CPU)</h3>
+                    <ul>
+                        <li>Múltiples núcleos físicos</li>
+                        <li>Hyperthreading/SMT</li>
+                        <li>Cache L1, L2, L3</li>
+                        <li>Arquitecturas RISC/CISC</li>
+                        <li>Frecuencias optimizadas</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card memory-card">
+                    <h3>💾 Memoria (RAM)</h3>
+                    <ul>
+                        <li>DDR4/DDR5 ECC</li>
+                        <li>Múltiples canales</li>
+                        <li>Registered/Load Reduced</li>
+                        <li>Escalabilidad horizontal</li>
+                        <li>Detección/corrección errores</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card storage-card">
+                    <h3>💽 Almacenamiento</h3>
+                    <ul>
+                        <li>SAS/SATA/NVMe</li>
+                        <li>SSD Enterprise</li>
+                        <li>Controladoras RAID</li>
+                        <li>Hot-swap capability</li>
+                        <li>Tiering automático</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card network-card">
+                    <h3>🌐 Conectividad</h3>
+                    <ul>
+                        <li>Ethernet 10/25/40/100 Gbps</li>
+                        <li>Fibre Channel</li>
+                        <li>InfiniBand</li>
+                        <li>Múltiples NICs</li>
+                        <li>Redundancia de rutas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>⚖️ Factores de Diseño Críticos</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">99.99%</span>
+                    <p>Disponibilidad requerida para servidores críticos</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">< 10ms</span>
+                    <p>Latencia máxima para aplicaciones transaccionales</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">5-7 años</span>
+                    <p>Vida útil típica de servidores empresariales</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">30-50%</span>
+                    <p>Crecimiento anual típico en demanda de recursos</p>
+                </div>
+            </div>
+            <div class="reference">
+                Stallings, W. (2021). <em>Computer organization and architecture: Designing for performance</em> (11th ed.). Pearson.
+            </div>
+        </div>
+
+        <!-- Slide 3: Procesadores para Servidores -->
+        <div class="slide">
+            <h1>PROCESADORES EMPRESARIALES</h1>
+            <h2>🔥 Tecnologías de CPU Actuales</h2>
+            
+            <table class="comparison-table benchmark-table">
+                <thead>
+                    <tr>
+                        <th>FAMILIA</th>
+                        <th>INTEL XEON</th>
+                        <th>AMD EPYC</th>
+                        <th>ARM GRAVITON</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Núcleos máximos</strong></td>
+                        <td>56 cores (Sapphire Rapids)</td>
+                        <td>96 cores (Genoa)</td>
+                        <td>64 cores (Graviton3)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Proceso de fabricación</strong></td>
+                        <td>Intel 7 (10nm Enhanced)</td>
+                        <td>TSMC 5nm</td>
+                        <td>TSMC 5nm</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cache L3</strong></td>
+                        <td>Hasta 105 MB</td>
+                        <td>Hasta 256 MB</td>
+                        <td>Hasta 64 MB</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Canales memoria</strong></td>
+                        <td>8 canales DDR5-4800</td>
+                        <td>12 canales DDR5-4800</td>
+                        <td>8 canales DDR5-5600</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PCIe Lanes</strong></td>
+                        <td>80 lanes PCIe 5.0</td>
+                        <td>128 lanes PCIe 5.0</td>
+                        <td>64 lanes PCIe 5.0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>📊 Criterios de Selección</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>⚡ Rendimiento</h3>
+                    <ul>
+                        <li><strong>Single-thread:</strong> Aplicaciones legacy</li>
+                        <li><strong>Multi-thread:</strong> Cargas paralelas</li>
+                        <li><strong>IPC:</strong> Instrucciones por ciclo</li>
+                        <li><strong>Throughput:</strong> Transacciones/segundo</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>💰 Costo Total</h3>
+                    <ul>
+                        <li><strong>CAPEX:</strong> Costo inicial del hardware</li>
+                        <li><strong>OPEX:</strong> Consumo energético</li>
+                        <li><strong>Licenciamiento:</strong> Por core/socket</li>
+                        <li><strong>TCO:</strong> 3-5 años de operación</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🔒 Características Empresariales</h3>
+                    <ul>
+                        <li><strong>ECC:</strong> Corrección de errores</li>
+                        <li><strong>RAS:</strong> Reliability, Availability, Serviceability</li>
+                        <li><strong>Virtualización:</strong> VT-x, AMD-V</li>
+                        <li><strong>Seguridad:</strong> TXT, SGX, SEV</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🎯 Caso: GASES DE OCCIDENTE</h2>
+            <div class="case-study">
+                <h3>Requisitos del RFP - Servidores para Bases de Datos</h3>
+                <div class="spec-list">
+                    <ul>
+                        <li><strong>Procesamiento:</strong> 32 cores con 8 hilos por core</li>
+                        <li><strong>Arquitectura:</strong> RISC de última generación</li>
+                        <li><strong>Memoria:</strong> 512GB DDR4-2400 mínimo</li>
+                        <li><strong>Escalabilidad:</strong> Hasta 1024GB sin cambiar DIMMs</li>
+                        <li><strong>Cantidad:</strong> 5 servidores idénticos</li>
+                    </ul>
+                </div>
+                <p><strong>Recomendación:</strong> Intel Xeon Platinum 8380 (40 cores) o AMD EPYC 7713 (64 cores)</p>
+            </div>
+            <div class="reference">
+                Intel Corporation. (2023). <em>3rd Gen Intel Xeon Scalable processors datasheet</em>. Intel Corporation.
+            </div>
+        </div>
+
+        <!-- Slide 4: Sistemas de Memoria -->
+        <div class="slide">
+            <h1>SISTEMAS DE MEMORIA EMPRESARIAL</h1>
+            <h2>💾 Tecnologías DDR y Configuraciones</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">DDR5</span>
+                    <p>Tecnología actual para nuevos servidores</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">4800</span>
+                    <p>MT/s velocidad estándar DDR5</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">8TB</span>
+                    <p>Máxima capacidad por servidor (Intel)</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">12</span>
+                    <p>Canales de memoria en AMD EPYC</p>
+                </div>
+            </div>
+
+            <h2>🔧 Tipos de Memoria para Servidores</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>TIPO</th>
+                        <th>UDIMM</th>
+                        <th>RDIMM</th>
+                        <th>LRDIMM</th>
+                        <th>NVDIMM</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Capacidad máxima</strong></td>
+                        <td>32GB</td>
+                        <td>128GB</td>
+                        <td>256GB</td>
+                        <td>128GB</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Latencia</strong></td>
+                        <td>Menor</td>
+                        <td>Media</td>
+                        <td>Mayor</td>
+                        <td>Variable</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DIMMs por canal</strong></td>
+                        <td>2</td>
+                        <td>4</td>
+                        <td>8</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Uso típico</strong></td>
+                        <td>Workstations</td>
+                        <td>Servidores estándar</td>
+                        <td>Alta densidad</td>
+                        <td>Aplicaciones críticas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ECC</strong></td>
+                        <td>Opcional</td>
+                        <td>Estándar</td>
+                        <td>Estándar</td>
+                        <td>Estándar</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>📏 Dimensionamiento de Memoria</h2>
+            <div class="formula-box">
+                Memoria Total = (Memoria Base OS) + (Memoria Aplicaciones) + (Memoria Buffer/Cache) + (Crecimiento 25%)
+            </div>
+
+            <div class="case-study">
+                <h3>💡 Ejemplo de Cálculo - Base de Datos Oracle</h3>
+                <div class="spec-list">
+                    <ul>
+                        <li><strong>Sistema Operativo:</strong> 8GB (Linux/Windows Server)</li>
+                        <li><strong>Oracle Database:</strong> 256GB (SGA + PGA)</li>
+                        <li><strong>Buffer de Sistema:</strong> 64GB (Cache del SO)</li>
+                        <li><strong>Aplicaciones:</strong> 32GB (Agents, monitoreo)</li>
+                        <li><strong>Crecimiento futuro:</strong> 90GB (25% adicional)</li>
+                        <li><strong>Total requerido:</strong> 450GB → <strong>512GB recomendado</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>⚠️ Consideraciones Críticas</h2>
+            <div class="warning-box">
+                <h3>Factores que Afectan el Rendimiento</h3>
+                <ul>
+                    <li><strong>NUMA (Non-Uniform Memory Access):</strong> Optimizar asignación por socket</li>
+                    <li><strong>Memory Interleaving:</strong> Distribuir carga entre canales</li>
+                    <li><strong>Power Management:</strong> Balancear consumo vs rendimiento</li>
+                    <li><strong>Thermal Management:</strong> Control de temperatura en alta densidad</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Hennessy, J. L., & Patterson, D. A. (2019). <em>Computer architecture: A quantitative approach</em> (6th ed.). Morgan Kaufmann.
+            </div>
+        </div>
+
+        <!-- Slide 5: Sistemas de Almacenamiento -->
+        <div class="slide">
+            <h1>SISTEMAS DE ALMACENAMIENTO</h1>
+            <h2>💽 Tecnologías y Configuraciones RAID</h2>
+            
+            <div class="component-grid">
+                <div class="component-card storage-card">
+                    <h3>⚡ SSD NVMe</h3>
+                    <ul>
+                        <li><strong>Interfaz:</strong> PCIe 4.0/5.0</li>
+                        <li><strong>Latencia:</strong> < 100 µs</li>
+                        <li><strong>IOPS:</strong> 100K-1M+</li>
+                        <li><strong>Throughput:</strong> 3-7 GB/s</li>
+                        <li><strong>Uso:</strong> Bases de datos críticas</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card storage-card">
+                    <h3>🔧 SSD SAS</h3>
+                    <ul>
+                        <li><strong>Interfaz:</strong> SAS 12 Gbps</li>
+                        <li><strong>Latencia:</strong> 200-500 µs</li>
+                        <li><strong>IOPS:</strong> 50K-200K</li>
+                        <li><strong>Throughput:</strong> 1.2 GB/s</li>
+                        <li><strong>Uso:</strong> Aplicaciones empresariales</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card storage-card">
+                    <h3>💾 HDD SAS</h3>
+                    <ul>
+                        <li><strong>Interfaz:</strong> SAS 12 Gbps</li>
+                        <li><strong>Latencia:</strong> 4-8 ms</li>
+                        <li><strong>IOPS:</strong> 200-400</li>
+                        <li><strong>Throughput:</strong> 200-260 MB/s</li>
+                        <li><strong>Uso:</strong> Almacenamiento masivo</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🛡️ Configuraciones RAID Empresariales</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>RAID</th>
+                        <th>DESCRIPCIÓN</th>
+                        <th>TOLERANCIA A FALLOS</th>
+                        <th>CAPACIDAD ÚTIL</th>
+                        <th>RENDIMIENTO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>RAID 1</strong></td>
+                        <td>Espejo (Mirror)</td>
+                        <td>1 disco</td>
+                        <td>50%</td>
+                        <td>Lectura: Excelente<br>Escritura: Buena</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 5</strong></td>
+                        <td>Paridad distribuida</td>
+                        <td>1 disco</td>
+                        <td>(n-1)/n</td>
+                        <td>Lectura: Buena<br>Escritura: Regular</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 6</strong></td>
+                        <td>Doble paridad</td>
+                        <td>2 discos</td>
+                        <td>(n-2)/n</td>
+                        <td>Lectura: Buena<br>Escritura: Baja</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 10</strong></td>
+                        <td>Mirror + Stripe</td>
+                        <td>1 disco por mirror</td>
+                        <td>50%</td>
+                        <td>Lectura: Excelente<br>Escritura: Excelente</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>🎯 Diseño para GASES DE OCCIDENTE</h2>
+            <div class="case-study">
+                <h3>Especificaciones del RFP - Sistema de Almacenamiento Híbrido</h3>
+                <div class="objectives-grid">
+                    <div class="objective-card">
+                        <h3>🔥 Pool SSD Principal</h3>
+                        <ul>
+                            <li><strong>Capacidad:</strong> 27 TiB útiles</li>
+                            <li><strong>Configuración:</strong> RAID 1 (Mirror)</li>
+                            <li><strong>Uso:</strong> Bases de datos críticas</li>
+                            <li><strong>Rendimiento:</strong> < 1ms latencia</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="objective-card">
+                        <h3>⚙️ Pool SSD Secundario</h3>
+                        <ul>
+                            <li><strong>Capacidad:</strong> 39 TiB útiles</li>
+                            <li><strong>Configuración:</strong> RAID 5</li>
+                            <li><strong>Uso:</strong> Otras BD y preproducción</li>
+                            <li><strong>Rendimiento:</strong> < 2ms latencia</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="objective-card">
+                        <h3>💾 Pool Masivo</h3>
+                        <ul>
+                            <li><strong>Capacidad:</strong> 100 TB útiles</li>
+                            <li><strong>Configuración:</strong> HDD + SSD Cache</li>
+                            <li><strong>Uso:</strong> Archivos y datos históricos</li>
+                            <li><strong>Rendimiento:</strong> Cache acelerado</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="reference">
+                Patterson, D. A., Gibson, G., & Katz, R. H. (1988). A case for redundant arrays of inexpensive disks (RAID). <em>ACM SIGMOD Record</em>, 17(3), 109-116.
+            </div>
+        </div>
+
+        <!-- Slide 6: Conectividad y Redes -->
+        <div class="slide">
+            <h1>CONECTIVIDAD DE SERVIDORES</h1>
+            <h2>🌐 Tecnologías de Red Empresarial</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">100G</span>
+                    <p>Ethernet estándar para servidores modernos</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">32G</span>
+                    <p>Fibre Channel para almacenamiento SAN</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">200G</span>
+                    <p>InfiniBand para HPC y clustering</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">< 1µs</span>
+                    <p>Latencia en redes de datacenter modernas</p>
+                </div>
+            </div>
+
+            <h2>🔌 Interfaces de Red Principales</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>TECNOLOGÍA</th>
+                        <th>VELOCIDAD</th>
+                        <th>LATENCIA</th>
+                        <th>PROTOCOLO</th>
+                        <th>USO PRINCIPAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Ethernet 10GBASE-T</strong></td>
+                        <td>10 Gbps</td>
+                        <td>~2µs</td>
+                        <td>TCP/IP</td>
+                        <td>Conectividad LAN general</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ethernet 25G SFP28</strong></td>
+                        <td>25 Gbps</td>
+                        <td>~1µs</td>
+                        <td>TCP/IP</td>
+                        <td>Servidores de alta densidad</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ethernet 100G QSFP28</strong></td>
+                        <td>100 Gbps</td>
+                        <td>~0.7µs</td>
+                        <td>TCP/IP</td>
+                        <td>Spine switches, storage</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fibre Channel 32G</strong></td>
+                        <td>32 Gbps</td>
+                        <td>~0.5µs</td>
+                        <td>FC</td>
+                        <td>SAN y almacenamiento crítico</td>
+                    </tr>
+                    <tr>
+                        <td><strong>InfiniBand HDR</strong></td>
+                        <td>200 Gbps</td>
+                        <td>~0.6µs</td>
+                        <td>IB</td>
+                        <td>HPC y clustering avanzado</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>🏗️ Arquitectura de Red en Datacenter</h2>
+            <div class="case-study">
+                <h3>Diseño Spine-Leaf para GASES DE OCCIDENTE</h3>
+                <div class="component-grid">
+                    <div class="component-card network-card">
+                        <h3>🌐 Switches SPINE (2 unidades)</h3>
+                        <ul>
+                            <li><strong>Puertos:</strong> 36 x QSFP28 100/40G</li>
+                            <li><strong>Throughput:</strong> 7 Tbps por switch</li>
+                            <li><strong>Función:</strong> Conectividad externa</li>
+                            <li><strong>Redundancia:</strong> Activo-activo</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="component-card network-card">
+                        <h3>🔗 Switches LEAF (2 unidades)</h3>
+                        <ul>
+                            <li><strong>Función:</strong> Conectividad interna</li>
+                            <li><strong>Servidores:</strong> 100 Gbps por servidor</li>
+                            <li><strong>Storage:</strong> 40 Gbps al almacenamiento</li>
+                            <li><strong>Uplink:</strong> 100/25 Gbps a SPINE</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h2>📊 Cálculo de Ancho de Banda</h2>
+            <div class="formula-box">
+                BW_Total = (Servidores × BW_Servidor × Factor_Sobresuscripción) + BW_Storage + BW_Externo
+            </div>
+            
+            <div class="highlight">
+                <h3>Ejemplo para 7 servidores de virtualización:</h3>
+                <ul>
+                    <li><strong>Servidores:</strong> 7 × 100 Gbps × 0.4 = 280 Gbps</li>
+                    <li><strong>Storage:</strong> 2 × 40 Gbps = 80 Gbps</li>
+                    <li><strong>Backup:</strong> 2 × 32 Gbps FC = 64 Gbps</li>
+                    <li><strong>Total requerido:</strong> 424 Gbps</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Cisco Systems. (2023). <em>Data center network architecture and design best practices</em>. Cisco Press.
+            </div>
+        </div>
+
+        <!-- Slide 7: Configuración y Optimización -->
+        <div class="slide">
+            <h1>CONFIGURACIÓN Y OPTIMIZACIÓN</h1>
+            <h2>⚙️ BIOS/UEFI y Parámetros del Sistema</h2>
+            
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🔥 Configuración de CPU</h3>
+                    <ul>
+                        <li><strong>Hyper-Threading:</strong> Habilitar para cargas paralelas</li>
+                        <li><strong>Turbo Boost:</strong> Optimizar para picos de demanda</li>
+                        <li><strong>C-States:</strong> Balancear ahorro vs latencia</li>
+                        <li><strong>P-States:</strong> Gestión dinámica de frecuencia</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>💾 Configuración de Memoria</h3>
+                    <ul>
+                        <li><strong>Memory Mode:</strong> Performance vs capacidad</li>
+                        <li><strong>NUMA Optimization:</strong> Node interleaving</li>
+                        <li><strong>Memory Patrol:</strong> Detección proactiva errores</li>
+                        <li><strong>Memory Speed:</strong> Máxima velocidad soportada</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🛡️ Configuración de Seguridad</h3>
+                    <ul>
+                        <li><strong>Secure Boot:</strong> Arranque verificado</li>
+                        <li><strong>TXT/SVM:</strong> Virtualización segura</li>
+                        <li><strong>TPM:</strong> Hardware security module</li>
+                        <li><strong>Memory Guard:</strong> Protección de memoria</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🎛️ Herramientas de Configuración</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>FABRICANTE</th>
+                        <th>HERRAMIENTA</th>
+                        <th>FUNCIONALIDAD</th>
+                        <th>INTERFAZ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Dell</strong></td>
+                        <td>iDRAC</td>
+                        <td>Gestión remota, monitoreo, configuración</td>
+                        <td>Web, API REST, CLI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>HP Enterprise</strong></td>
+                        <td>iLO</td>
+                        <td>Lights-out management, health monitoring</td>
+                        <td>Web, PowerShell, CLI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cisco</strong></td>
+                        <td>CIMC</td>
+                        <td>Integrated management controller</td>
+                        <td>Web, API REST, CLI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Lenovo</strong></td>
+                        <td>XClarity</td>
+                        <td>Unified management platform</td>
+                        <td>Web, API, Mobile</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>📈 Monitoreo y Métricas Clave</h2>
+            <div class="performance-chart">
+                <h3>KPIs Críticos para Servidores</h3>
+                <div class="stats-grid" style="color: white;">
+                    <div style="text-align: center;">
+                        <h4>CPU Utilization</h4>
+                        <p>Target: 60-80%</p>
+                        <p>Alert: > 90%</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <h4>Memory Usage</h4>
+                        <p>Target: 70-85%</p>
+                        <p>Alert: > 95%</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <h4>Storage IOPS</h4>
+                        <p>Monitor: Latencia</p>
+                        <p>Alert: > 10ms</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <h4>Network Throughput</h4>
+                        <p>Monitor: Utilización</p>
+                        <p>Alert: > 80%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h3>⚠️ Errores Comunes de Configuración</h3>
+                <ul>
+                    <li><strong>NUMA Misalignment:</strong> Procesos cruzando boundaries</li>
+                    <li><strong>Memory Throttling:</strong> Velocidades subóptimas por configuración</li>
+                    <li><strong>Power Management:</strong> C-States agresivos afectando latencia</li>
+                    <li><strong>RAID Configuration:</strong> Stripe size inadecuado para workload</li>
+                </ul>
+            </div>
+            <div class="reference">
+                VMware Inc. (2023). <em>Performance best practices for VMware vSphere 8.0</em>. VMware Technical Publications.
+            </div>
+        </div>
+
+        <!-- Slide 8: Análisis de Rendimiento y Benchmarking -->
+        <div class="slide">
+            <h1>ANÁLISIS DE RENDIMIENTO</h1>
+            <h2>📊 Benchmarking y Métricas</h2>
+            
+            <div class="component-grid">
+                <div class="component-card cpu-card">
+                    <h3>🔥 Benchmarks de CPU</h3>
+                    <ul>
+                        <li><strong>SPEC CPU2017:</strong> Estándar industria</li>
+                        <li><strong>PassMark:</strong> Comparativo general</li>
+                        <li><strong>Geekbench:</strong> Multi-plataforma</li>
+                        <li><strong>CoreMark:</strong> Embedded processing</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card memory-card">
+                    <h3>💾 Benchmarks de Memoria</h3>
+                    <ul>
+                        <li><strong>STREAM:</strong> Ancho de banda sostenido</li>
+                        <li><strong>LMbench:</strong> Latencia de memoria</li>
+                        <li><strong>MemTest86:</strong> Estabilidad y errores</li>
+                        <li><strong>Intel MLC:</strong> Latencia detallada</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card storage-card">
+                    <h3>💽 Benchmarks de Storage</h3>
+                    <ul>
+                        <li><strong>IOzone:</strong> I/O filesystem</li>
+                        <li><strong>FIO:</strong> Flexible I/O tester</li>
+                        <li><strong>CrystalDiskMark:</strong> Windows benchmark</li>
+                        <li><strong>IOMETER:</strong> Enterprise storage</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card network-card">
+                    <h3>🌐 Benchmarks de Red</h3>
+                    <ul>
+                        <li><strong>iPerf3:</strong> Throughput TCP/UDP</li>
+                        <li><strong>Netperf:</strong> Network performance</li>
+                        <li><strong>DPDK testpmd:</strong> High-speed packet</li>
+                        <li><strong>TRex:</strong> Realistic traffic generator</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🎯 Metodología de Testing</h2>
+            <div class="case-study">
+                <h3>Plan de Pruebas para Servidores GASES DE OCCIDENTE</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>FASE</th>
+                            <th>PRUEBA</th>
+                            <th>HERRAMIENTA</th>
+                            <th>CRITERIO ÉXITO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. Burn-in</strong></td>
+                            <td>Estabilidad 72h</td>
+                            <td>Prime95, MemTest</td>
+                            <td>0 errores, temp < 85°C</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Performance</strong></td>
+                            <td>CPU benchmark</td>
+                            <td>SPEC CPU2017</td>
+                            <td>> 95% spec esperado</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Storage</strong></td>
+                            <td>IOPS y latencia</td>
+                            <td>FIO, IOzone</td>
+                            <td>SSD: < 1ms, HDD: < 8ms</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Network</strong></td>
+                            <td>Throughput</td>
+                            <td>iPerf3</td>
+                            <td>> 95% velocidad nominal</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. Integration</strong></td>
+                            <td>Carga real</td>
+                            <td>Oracle SLOB</td>
+                            <td>TPS según baseline</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>📈 Análisis de Resultados</h2>
+            <div class="highlight">
+                <h3>Ejemplo: Servidor Base de Datos Oracle</h3>
+                <div class="spec-list">
+                    <ul>
+                        <li><strong>SPEC CPU2017:</strong> 450 (objetivo: 425+)</li>
+                        <li><strong>Memory Bandwidth:</strong> 380 GB/s (DDR4-3200)</li>
+                        <li><strong>Storage Random IOPS:</strong> 280K IOPS @ 0.8ms</li>
+                        <li><strong>Network Throughput:</strong> 96 Gbps (10GbE × 8 puertos)</li>
+                        <li><strong>Oracle TPS:</strong> 15,000 transacciones/segundo</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>🔧 Optimización Basada en Resultados</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>⚡ CPU Tuning</h3>
+                    <ul>
+                        <li>Ajustar frecuencias por workload</li>
+                        <li>Optimizar cache hit ratios</li>
+                        <li>Configurar NUMA affinity</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>💾 Memory Tuning</h3>
+                    <ul>
+                        <li>Ajustar timings de memoria</li>
+                        <li>Optimizar buffer pools</li>
+                        <li>Configurar huge pages</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="reference">
+                Standard Performance Evaluation Corporation. (2023). <em>SPEC CPU2017 benchmark suite documentation</em>. SPEC.
+            </div>
+        </div>
+
+        <!-- Slide 9: Laboratorio Práctico -->
+        <div class="slide">
+            <h1>LABORATORIO PRÁCTICO</h1>
+            
+            <div class="activity-box">
+                <h2>🛠️ WORKSHOP: CONFIGURACIÓN DE SERVIDORES</h2>
+                <p><strong>Configuración Dell PowerEdge/HP ProLiant para GASES DE OCCIDENTE</strong></p>
+            </div>
+
+            <h2>🎯 Objetivos del Laboratorio</h2>
+            <div class="objectives-grid">
+                <div class="objective-card">
+                    <h3>🔧 Configuración BIOS/UEFI</h3>
+                    <ul>
+                        <li>Optimizar parámetros de CPU</li>
+                        <li>Configurar memoria y NUMA</li>
+                        <li>Ajustar power management</li>
+                        <li>Habilitar virtualización</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>💽 Configuración RAID</h3>
+                    <ul>
+                        <li>Crear arrays según RFP</li>
+                        <li>Optimizar stripe size</li>
+                        <li>Configurar hot spares</li>
+                        <li>Verificar redundancia</li>
+                    </ul>
+                </div>
+                
+                <div class="objective-card">
+                    <h3>🌐 Configuración de Red</h3>
+                    <ul>
+                        <li>Configurar NIC teaming</li>
+                        <li>Ajustar parámetros TCP</li>
+                        <li>Configurar VLANs</li>
+                        <li>Probar conectividad</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>📋 Actividades Paso a Paso</h2>
+            <div class="case-study">
+                <h3>Parte 1: Análisis de Especificaciones (30 min)</h3>
+                <div class="spec-list">
+                    <ol>
+                        <li>Revisar RFP de GASES DE OCCIDENTE</li>
+                        <li>Identificar servidores para bases de datos</li>
+                        <li>Mapear especificaciones a hardware real</li>
+                        <li>Calcular dimensionamiento de recursos</li>
+                    </ol>
+                </div>
+                
+                <h3>Parte 2: Configuración Virtual (45 min)</h3>
+                <div class="spec-list">
+                    <ol>
+                        <li>Acceder a simulador Dell OpenManage/HP OneView</li>
+                        <li>Configurar BIOS según mejores prácticas</li>
+                        <li>Crear configuración RAID apropiada</li>
+                        <li>Documentar configuración aplicada</li>
+                    </ol>
+                </div>
+                
+                <h3>Parte 3: Validación y Testing (45 min)</h3>
+                <div class="spec-list">
+                    <ol>
+                        <li>Ejecutar POST y diagnósticos</li>
+                        <li>Verificar reconocimiento de recursos</li>
+                        <li>Simular cargas de trabajo básicas</li>
+                        <li>Generar reporte de configuración</li>
+                    </ol>
+                </div>
+            </div>
+
+            <h2>📊 Entregables del Laboratorio</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>ENTREGABLE</th>
+                        <th>FORMATO</th>
+                        <th>CONTENIDO</th>
+                        <th>PESO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Configuración BIOS</strong></td>
+                        <td>Screenshots + Documento</td>
+                        <td>Parámetros optimizados</td>
+                        <td>30%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Configuración RAID</strong></td>
+                        <td>Capturas + Justificación</td>
+                        <td>Arrays creados y verificados</td>
+                        <td>25%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Plan de Configuración</strong></td>
+                        <td>Documento técnico</td>
+                        <td>Procedimiento completo</td>
+                        <td>25%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Análisis de Rendimiento</strong></td>
+                        <td>Reporte técnico</td>
+                        <td>Benchmarks esperados</td>
+                        <td>20%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="warning-box">
+                <h3>⚠️ Consideraciones Importantes</h3>
+                <ul>
+                    <li><strong>Simuladores:</strong> Dell OpenManage Enterprise, HP OneView</li>
+                    <li><strong>Credenciales:</strong> Se proporcionarán en clase</li>
+                    <li><strong>Documentación:</strong> Incluir justificación técnica</li>
+                    <li><strong>Tiempo:</strong> 3 horas de laboratorio guiado</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 10: Evaluación y Trabajo Independiente -->
+        <div class="slide">
+            <h1>EVALUACIÓN Y SEGUIMIENTO</h1>
+            
+            <h2>📊 Criterios de Evaluación Laboratorio (25%)</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>CRITERIO</th>
+                        <th>PESO</th>
+                        <th>DESCRIPCIÓN</th>
+                        <th>EXCELENTE (4.5-5.0)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Configuración Técnica</strong></td>
+                        <td>40%</td>
+                        <td>Precisión en configuración BIOS/RAID</td>
+                        <td>Configuración óptima según mejores prácticas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Documentación</strong></td>
+                        <td>30%</td>
+                        <td>Calidad y detalle del procedimiento</td>
+                        <td>Documentación profesional y completa</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Justificación Técnica</strong></td>
+                        <td>20%</td>
+                        <td>Fundamento de decisiones tomadas</td>
+                        <td>Decisiones bien fundamentadas técnicamente</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Análisis de Rendimiento</strong></td>
+                        <td>10%</td>
+                        <td>Estimación de performance esperada</td>
+                        <td>Análisis realista y bien calculado</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>📚 Trabajo Independiente</h2>
+            <div class="highlight">
+                <h3>TID - Lectura Técnica (30 min)</h3>
+                <p><strong>Material:</strong> "Enterprise Server Hardware Specifications Guide 2024"</p>
+                <p><strong>Actividad:</strong> Crear mapa conceptual sobre evolución de arquitecturas de servidor</p>
+                <p><strong>Temas clave:</strong> Multi-socket vs single-socket, DDR5 vs DDR4, NVMe vs SAS</p>
+                <p><strong>Entrega:</strong> Mapa conceptual digital (Lucidchart, Miro, etc.)</p>
+            </div>
+
+            <div class="highlight">
+                <h3>TI - Investigación Comparativa (4 horas)</h3>
+                <p><strong>Tema:</strong> "Servidores Físicos vs Virtuales: Análisis de Rendimiento y Costos"</p>
+                <div class="objectives-grid">
+                    <div class="objective-card">
+                        <h3>🔍 Aspectos a Investigar</h3>
+                        <ul>
+                            <li>Overhead de virtualización</li>
+                            <li>Costos de licenciamiento</li>
+                            <li>Gestión y mantenimiento</li>
+                            <li>Escalabilidad y flexibilidad</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="objective-card">
+                        <h3>📊 Entregable Requerido</h3>
+                        <ul>
+                            <li>Tabla comparativa detallada</li>
+                            <li>Análisis de TCO 3 años</li>
+                            <li>Recomendaciones por escenario</li>
+                            <li>Referencias académicas (min 5)</li>
+                        </ul>
+                    </div>
+                </div>
+                <p><strong>Formato:</strong> Documento PDF máximo 8 páginas</p>
+                <p><strong>Fecha límite:</strong> Antes de la próxima sesión</p>
+            </div>
+
+            <div class="activity-box">
+                <h2>📅 Próxima Sesión 4</h2>
+                <h3>Virtualización On-Premises: VMware, Hyper-V, Proxmox</h3>
+                <p><strong>Modalidad:</strong> Seminario + Laboratorio práctico</p>
+                <p><strong>Preparación:</strong> Instalar VMware Workstation o VirtualBox</p>
+            </div>
+
+            <div class="warning-box">
+                <h3>📋 Materiales para Próxima Clase</h3>
+                <ul>
+                    <li>Laptop con mínimo 16GB RAM y 100GB libres</li>
+                    <li>VMware Workstation Pro (licencia educativa) o VirtualBox</li>
+                    <li>Descarga de ISOs: Windows Server 2022, Ubuntu Server 22.04</li>
+                    <li>Documento del laboratorio completado</li>
+                </ul>
+            </div>
+
+            <div class="case-study">
+                <h3>🎯 Conexión con Proyecto Integrador</h3>
+                <p>Los conocimientos de esta sesión son fundamentales para:</p>
+                <ul>
+                    <li><strong>Dimensionamiento:</strong> Cálculo de recursos para GASES DE OCCIDENTE</li>
+                    <li><strong>Especificación:</strong> Definir servidores según RFP</li>
+                    <li><strong>Configuración:</strong> Optimizar hardware para cargas específicas</li>
+                    <li><strong>Documentación:</strong> Justificar decisiones técnicas en propuesta</li>
+                </ul>
+            </div>
+            <div class="reference">
+                Dell Technologies. (2023). <em>PowerEdge server configuration and optimization guide</em>. Dell EMC Technical Documentation.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">10</span>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="previousSlide()">⬅️ Anterior</button>
+        <button class="btn" onclick="nextSlide()">➡️ Siguiente</button>
+        <button class="btn" onclick="toggleFullscreen()">📺 Pantalla Completa</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
